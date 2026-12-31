@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Scripture Concept Index — Jesus the Christ</title>
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <meta name="theme-color" content="#1e3a5f">
   <style>
     :root {
@@ -69,6 +71,15 @@
 
     header {
       margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    #installBtn {
+      display: none;
+      margin-top: 2px;
     }
 
     h1 {
@@ -348,8 +359,11 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>Scripture Concept Index</h1>
-      <p class="subtitle">Map Gospel, 3 Nephi 11–30 &amp; JS—Matthew verses to chapters &amp; paragraphs in <em>Jesus the Christ</em> (Phase 1 · Direct Citations)</p>
+      <div>
+        <h1>Scripture Concept Index</h1>
+        <p class="subtitle">Map Gospel, 3 Nephi 11–30 &amp; JS—Matthew verses to chapters &amp; paragraphs in <em>Jesus the Christ</em> (Phase 1 · Direct Citations)</p>
+      </div>
+      <button type="button" id="installBtn" class="btn-ghost">Install App</button>
     </header>
 
     <section class="search-card">
@@ -503,13 +517,20 @@
         if (idParam) {
           for (const tok of idParam.split(",")) {
             const t = tok.trim();
-            const mr = /^p(\d+)-p(\d+)$/.exec(t);
+            const mr = /^p(\d+)-p?(\d+)$/.exec(t);
             const ms = /^p(\d+)$/.exec(t);
             if (mr) verses.push(...expandRange(book, ch, +mr[1], ch, +mr[2]));
             else if (ms && +ms[1] >= 1 && +ms[1] <= maxVerse(book, ch)) verses.push(`${book} ${ch}:${+ms[1]}`);
           }
         } else {
-          chapters.push(`${book} ${ch}`);
+          const hashIdx = full.indexOf("#");
+          const hashVal = hashIdx !== -1 ? full.slice(hashIdx + 1) : "";
+          const mh = /^p(\d+)$/.exec(hashVal);
+          if (mh && +mh[1] >= 1 && +mh[1] <= maxVerse(book, ch)) {
+            verses.push(`${book} ${ch}:${+mh[1]}`);
+          } else {
+            chapters.push(`${book} ${ch}`);
+          }
         }
       }
       return { verses, chapters, stripped: text.replace(re, " ") };
@@ -789,6 +810,9 @@
       }
       if (pushUrl && window.history && window.location.protocol !== "file:") {
         const url = new URL(window.location.href);
+        url.searchParams.delete("title");
+        url.searchParams.delete("text");
+        url.searchParams.delete("url");
         url.searchParams.set("q", trimmed);
         window.history.replaceState({}, "", url);
       }
@@ -844,11 +868,30 @@
         `<strong>${st.paragraphs_indexed}</strong> paragraphs in <em>Jesus the Christ</em> (${st.chapters_parsed} chapters). ` +
         `Links open official <code>churchofjesuschrist.org</code> anchors.`;
 
-      // Check URL params (?q=... or Web Share Target ?text=...&url=...)
+      // Check URL params (?q=... or Android Web Share Target ?title=...&text=...&url=...)
       const params = new URLSearchParams(window.location.search);
-      const incoming = params.get("q") || [params.get("title"), params.get("text"), params.get("url")].filter(Boolean).join(" ");
-      if (incoming.trim()) {
-        runQuery(incoming, false);
+      const qParam = params.get("q");
+      const shareRaw = [params.get("title"), params.get("text"), params.get("url")].filter(Boolean).join(" ").trim();
+      if (qParam && qParam.trim()) {
+        runQuery(qParam, false);
+      } else if (shareRaw) {
+        const parsed = parseQuery(shareRaw);
+        let displayQuery = shareRaw;
+        if (parsed.verses.length === 1) {
+          displayQuery = parsed.verses[0];
+        } else if (parsed.verses.length > 1) {
+          const first = parsed.verses[0];
+          const last = parsed.verses[parsed.verses.length - 1];
+          const sp1 = first.lastIndexOf(" "), sp2 = last.lastIndexOf(" ");
+          const b1 = first.slice(0, sp1), cv1 = first.slice(sp1 + 1);
+          const b2 = last.slice(0, sp2), cv2 = last.slice(sp2 + 1);
+          const [c1, v1] = cv1.split(":");
+          const [c2, v2] = cv2.split(":");
+          displayQuery = (b1 === b2 && c1 === c2) ? `${b1} ${c1}:${v1}-${v2}` : `${first}–${last}`;
+        } else if (parsed.chapters.length) {
+          displayQuery = parsed.chapters.join("; ");
+        }
+        runQuery(displayQuery, true);
       }
     }
 
@@ -901,6 +944,31 @@
         });
         renderResults();
       });
+    });
+
+    // Register Service Worker & handle PWA Install prompt (enables Android Share Sheet integration)
+    if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      installBtn.style.display = "inline-block";
+    });
+    installBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBtn.style.display = "none";
+    });
+    window.addEventListener("appinstalled", () => {
+      installBtn.style.display = "none";
     });
 
     initPickers();

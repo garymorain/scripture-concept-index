@@ -435,10 +435,10 @@ def parse_scripture_href(href: str, anchor_text: str = "") -> Citation | None:
 
     verses: list[str] = []
     if id_param:
-        # Format like "p3-p12", "p1,p4-p7,p11", "p3"
+        # Format like "p3-p12", "p3-12", "p1,p4-p7,p11", "p3"
         for token in id_param.split(","):
             token = token.strip()
-            m_prange = re.fullmatch(r"p(\d+)-p(\d+)", token)
+            m_prange = re.fullmatch(r"p(\d+)-p?(\d+)", token)
             if m_prange:
                 v1, v2 = int(m_prange.group(1)), int(m_prange.group(2))
                 verses.extend(expand_verse_range(book, chapter, v1, chapter, v2))
@@ -449,6 +449,12 @@ def parse_scripture_href(href: str, anchor_text: str = "") -> Citation | None:
                 if is_valid_verse(book, chapter, v):
                     verses.append(f"{book} {chapter}:{v}")
                 continue
+    elif parsed.fragment:
+        m_frag = re.fullmatch(r"p(\d+)", parsed.fragment.strip())
+        if m_frag:
+            v = int(m_frag.group(1))
+            if is_valid_verse(book, chapter, v):
+                verses.append(f"{book} {chapter}:{v}")
 
     if verses:
         deduped = tuple(dict.fromkeys(verses))
