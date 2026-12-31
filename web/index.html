@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scripture Concept Index — Jesus the Christ</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#1e3a5f">
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --border: #e4ddd3;
+      --text: #1f242b;
+      --muted: #616a75;
+      --accent: #1e4b7a;
+      --accent-soft: #e8f0f8;
+      --pinpoint-bg: #e4f3ea;
+      --pinpoint-fg: #1b643b;
+      --range-bg: #eef2fa;
+      --range-fg: #2b4c8c;
+      --notes-bg: #f6efe2;
+      --notes-fg: #7b5313;
+      --warn-bg: #fdf2ec;
+      --warn-fg: #8c3d1b;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --radius: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12151a;
+        --surface: #1b2028;
+        --surface-alt: #232a34;
+        --border: #2e3744;
+        --text: #edf0f4;
+        --muted: #9aa4b2;
+        --accent: #7cb3eb;
+        --accent-soft: #1d2e42;
+        --pinpoint-bg: #173326;
+        --pinpoint-fg: #7ee0a8;
+        --range-bg: #1d2a42;
+        --range-fg: #9cc0ff;
+        --notes-bg: #362a16;
+        --notes-fg: #f0c373;
+        --warn-bg: #382119;
+        --warn-fg: #f3a683;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    header {
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .search-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="search"], textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 1rem;
+      padding: 11px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    input[type="search"]:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-primary { color: #0e1722; }
+    }
+
+    .btn-ghost {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+      font-weight: 500;
+      font-size: 0.84rem;
+      padding: 6px 10px;
+    }
+
+    .picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    select {
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .filter-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.12s ease;
+    }
+
+    .result-card:hover {
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .chapter-link {
+      font-family: Georgia, "Iowan Old Style", serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .chapter-link:hover {
+      text-decoration: underline;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-pinpoint { background: var(--pinpoint-bg); color: var(--pinpoint-fg); }
+    .badge-range { background: var(--range-bg); color: var(--range-fg); }
+    .badge-notes { background: var(--notes-bg); color: var(--notes-fg); }
+    .badge-muted { background: var(--surface-alt); color: var(--muted); }
+
+    .heading-line {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .cite-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .snippet {
+      margin: 0 0 10px;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .open-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .open-link:hover { text-decoration: underline; }
+
+    .notice {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .notice.warn {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      border-color: transparent;
+    }
+
+    .file-fallback {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    footer.meta-footer {
+      margin-top: 30px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Scripture Concept Index</h1>
+      <p class="subtitle">Map Gospel &amp; 3 Nephi 12–14 verses to chapters &amp; paragraphs in <em>Jesus the Christ</em> (Phase 1 · Direct Citations)</p>
+    </header>
+
+    <section class="search-card">
+      <form id="searchForm" class="input-row">
+        <input
+          id="queryInput"
+          type="search"
+          placeholder="e.g. Matt 5:3-12, 3 Nephi 12:48, John 3:16, or paste Gospel Library share text"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button type="submit" class="btn-primary">Search</button>
+      </form>
+
+      <div class="picker-row">
+        <select id="bookSelect" aria-label="Scripture book">
+          <option value="Matt">Matthew</option>
+          <option value="Mark">Mark</option>
+          <option value="Luke">Luke</option>
+          <option value="John">John</option>
+          <option value="3 Ne">3 Nephi (12–14)</option>
+        </select>
+        <select id="chapterSelect" aria-label="Chapter"></select>
+        <select id="verseSelect" aria-label="Verse"></select>
+        <button type="button" id="pickerGo" class="btn-ghost">Go</button>
+      </div>
+
+      <div class="chips" aria-label="Example queries">
+        <button type="button" class="chip" data-q="Matt 5:3-12">Matt 5:3–12</button>
+        <button type="button" class="chip" data-q="3 Nephi 12:48">3 Ne 12:48</button>
+        <button type="button" class="chip" data-q="Luke 2:7">Luke 2:7</button>
+        <button type="button" class="chip" data-q="John 3:16">John 3:16</button>
+        <button type="button" class="chip" data-q="Mark 4:39">Mark 4:39</button>
+        <button type="button" class="chip" data-q="Luke 15:11-32">Luke 15:11–32</button>
+        <button type="button" class="chip" data-q="Matt 26:39">Matt 26:39</button>
+      </div>
+    </section>
+
+    <div id="loadError" class="notice warn" style="display:none;"></div>
+
+    <div id="toolbar" class="toolbar" style="display:none;">
+      <div id="statusText"></div>
+      <div class="filter-group" role="group" aria-label="Section filter">
+        <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="filter-btn" data-filter="body" aria-pressed="false">Body</button>
+        <button type="button" class="filter-btn" data-filter="notes" aria-pressed="false">Notes to Chapter</button>
+      </div>
+    </div>
+
+    <main id="results" class="results"></main>
+
+    <footer class="meta-footer" id="metaFooter">
+      Loading index…
+    </footer>
+  </div>
+
+  <script>
+    const GOSPEL_VERSE_COUNTS = {
+      Matt: [25,23,17,25,48,34,29,34,38,42,30,50,58,36,39,28,27,35,30,34,46,46,39,51,46,75,66,20],
+      Mark: [45,28,35,41,43,56,37,38,50,52,33,44,37,72,47,20],
+      Luke: [80,52,38,44,39,49,50,56,62,42,54,59,35,35,32,31,37,43,48,47,38,71,56,53],
+      John: [51,25,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25]
+    };
+
+    const SCRIPTURE_CHAPTER_VERSES = {
+      Matt: Object.fromEntries(GOSPEL_VERSE_COUNTS.Matt.map((c, i) => [i + 1, c])),
+      Mark: Object.fromEntries(GOSPEL_VERSE_COUNTS.Mark.map((c, i) => [i + 1, c])),
+      Luke: Object.fromEntries(GOSPEL_VERSE_COUNTS.Luke.map((c, i) => [i + 1, c])),
+      John: Object.fromEntries(GOSPEL_VERSE_COUNTS.John.map((c, i) => [i + 1, c])),
+      "3 Ne": { 12: 48, 13: 34, 14: 27 }
+    };
+
+    const BOOK_ALIASES = {
+      "matthew": "Matt", "matt": "Matt", "mat": "Matt", "mt": "Matt",
+      "st matthew": "Matt", "st. matthew": "Matt",
+      "mark": "Mark", "mrk": "Mark", "mk": "Mark",
+      "st mark": "Mark", "st. mark": "Mark",
+      "luke": "Luke", "luk": "Luke", "lk": "Luke",
+      "st luke": "Luke", "st. luke": "Luke",
+      "john": "John", "jhn": "John", "jn": "John",
+      "st john": "John", "st. john": "John",
+      "3 nephi": "3 Ne", "3 ne": "3 Ne", "3ne": "3 Ne",
+      "3rd nephi": "3 Ne", "3rd ne": "3 Ne",
+      "iii nephi": "3 Ne", "iii ne": "3 Ne",
+      "third nephi": "3 Ne", "third ne": "3 Ne"
+    };
+
+    const URL_SLUG_TO_BOOK = {
+      "nt/matt": "Matt",
+      "nt/mark": "Mark",
+      "nt/luke": "Luke",
+      "nt/john": "John",
+      "bofm/3-ne": "3 Ne"
+    };
+    const ORIGIN_LABELS = { inline: "Inline", footnote: "Footnote", heading_note: "Section heading" };
+
+    let INDEX = null;
+    let LAST_RESPONSE = null;
+    let ACTIVE_FILTER = "all";
+    let SYNC_PICKER = null;
+
+    function maxVerse(book, ch) {
+      const chMap = SCRIPTURE_CHAPTER_VERSES[book];
+      if (!chMap) return null;
+      return chMap[ch] ?? null;
+    }
+
+    function expandRange(book, c1, v1, c2, v2) {
+      if (!maxVerse(book, c1) || !maxVerse(book, c2)) return [];
+      if (c2 < c1 || (c2 === c1 && v2 < v1)) return [];
+      if (v1 < 1 || v1 > maxVerse(book, c1) || v2 < 1 || v2 > maxVerse(book, c2)) return [];
+      const out = [];
+      for (let c = c1; c <= c2; c++) {
+        const chMax = maxVerse(book, c);
+        if (!chMax) return [];
+        const lo = c === c1 ? v1 : 1;
+        const hi = c === c2 ? v2 : chMax;
+        for (let v = lo; v <= hi; v++) out.push(`${book} ${c}:${v}`);
+      }
+      return out;
+    }
+
+    function parseUrlCitations(text) {
+      const re = /(?:https?:\/\/(?:www\.)?churchofjesuschrist\.org)?\/study\/scriptures\/(nt\/(?:matt|mark|luke|john)|bofm\/3-ne)\/(\d+)(?:\?[^\s"'<>)]*)?(?:#[^\s"'<>)]*)?/gi;
+      const verses = [];
+      const chapters = [];
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const book = URL_SLUG_TO_BOOK[m[1].toLowerCase()];
+        const ch = parseInt(m[2], 10);
+        if (!book || !maxVerse(book, ch)) continue;
+        const full = m[0];
+        const qIdx = full.indexOf("?");
+        let idParam = "";
+        if (qIdx !== -1) {
+          const queryPart = full.slice(qIdx + 1).split("#")[0];
+          const params = new URLSearchParams(queryPart);
+          idParam = decodeURIComponent(params.get("id") || "");
+        }
+        if (idParam) {
+          for (const tok of idParam.split(",")) {
+            const t = tok.trim();
+            const mr = /^p(\d+)-p(\d+)$/.exec(t);
+            const ms = /^p(\d+)$/.exec(t);
+            if (mr) verses.push(...expandRange(book, ch, +mr[1], ch, +mr[2]));
+            else if (ms && +ms[1] >= 1 && +ms[1] <= maxVerse(book, ch)) verses.push(`${book} ${ch}:${+ms[1]}`);
+          }
+        } else {
+          chapters.push(`${book} ${ch}`);
+        }
+      }
+      return { verses, chapters, stripped: text.replace(re, " ") };
+    }
+
+    function parseQuery(text) {
+      const fromUrl = parseUrlCitations(text);
+      const verses = [...fromUrl.verses];
+      const chapters = [...fromUrl.chapters];
+
+      const dash = "[\\-\\u2010\\u2011\\u2012\\u2013\\u2014\\u2212]";
+      const bookPat = "(?:(?:3|3rd|III|Third)\\s+(?:Nephi|Ne\\.?)|3Ne\\.?|(?:St\\.?\\s+)?(?:Matthew|Matt\\.?|Mat\\.?|Mt\\.?|Mark|Mrk\\.?|Mk\\.?|Luke|Luk\\.?|Lk\\.?|John|Jhn\\.?|Jn\\.?))";
+      const specUnit = `\\d+(?:\\s*:\\s*\\d+(?:\\s*${dash}\\s*(?:\\d+\\s*:\\s*)?\\d+)?(?:\\s*,\\s*(?:\\d+\\s*:\\s*)?\\d+(?:\\s*${dash}\\s*(?:\\d+\\s*:\\s*)?\\d+)?)*|\\s*${dash}\\s*\\d+)?`;
+      const citeRe = new RegExp(`(?<![A-Za-z0-9])(${bookPat})\\s+(${specUnit}(?:\\s*;\\s*${specUnit})*)`, "gi");
+      const epistleRe = /(?:^|[^A-Za-z0-9])(?:[123]|1st|2nd|3rd|I{1,3}|First|Second|Third)\s+$/i;
+      const jsmRe = new RegExp(`(?:Joseph\\s+Smith|JS)\\s*${dash}\\s*$`, "i");
+
+      let m;
+      while ((m = citeRe.exec(fromUrl.stripped)) !== null) {
+        const bookRaw = m[1].replace(/\s+/g, " ").trim().replace(/\.$/, "").toLowerCase();
+        const book = BOOK_ALIASES[bookRaw];
+        if (!book) continue;
+        const prefix = fromUrl.stripped.slice(Math.max(0, m.index - 20), m.index);
+        if (book === "John" && epistleRe.test(prefix)) continue;
+        if (book === "Matt" && jsmRe.test(prefix)) continue;
+
+        for (const segRaw of m[2].split(";")) {
+          const seg = segRaw.trim();
+          if (!seg) continue;
+          if (seg.includes(":")) {
+            const colonIdx = seg.indexOf(":");
+            const chStr = seg.slice(0, colonIdx);
+            const rest = seg.slice(colonIdx + 1);
+            let curCh = parseInt(chStr.trim(), 10);
+            if (!maxVerse(book, curCh)) continue;
+            for (const itemRaw of rest.split(",")) {
+              const item = itemRaw.trim();
+              if (!item) continue;
+              let mm;
+              if ((mm = new RegExp(`^(\\d+)\\s*:\\s*(\\d+)\\s*${dash}\\s*(\\d+)$`).exec(item))) {
+                curCh = +mm[1];
+                verses.push(...expandRange(book, curCh, +mm[2], curCh, +mm[3]));
+              } else if ((mm = /^(\d+)\s*:\s*(\d+)$/.exec(item))) {
+                curCh = +mm[1];
+                if (+mm[2] >= 1 && +mm[2] <= (maxVerse(book, curCh) || 0)) verses.push(`${book} ${curCh}:${+mm[2]}`);
+              } else if ((mm = new RegExp(`^(\\d+)\\s*${dash}\\s*(\\d+)\\s*:\\s*(\\d+)$`).exec(item))) {
+                verses.push(...expandRange(book, curCh, +mm[1], +mm[2], +mm[3]));
+                curCh = +mm[2];
+              } else if ((mm = new RegExp(`^(\\d+)\\s*${dash}\\s*(\\d+)$`).exec(item))) {
+                verses.push(...expandRange(book, curCh, +mm[1], curCh, +mm[2]));
+              } else if ((mm = /^(\d+)$/.exec(item))) {
+                if (+mm[1] >= 1 && +mm[1] <= (maxVerse(book, curCh) || 0)) verses.push(`${book} ${curCh}:${+mm[1]}`);
+              }
+            }
+          } else {
+            let mm;
+            if ((mm = new RegExp(`^(\\d+)\\s*${dash}\\s*(\\d+)$`).exec(seg))) {
+              const c1 = +mm[1], c2 = +mm[2];
+              if (maxVerse(book, c1) && maxVerse(book, c2) && c1 <= c2) {
+                for (let c = c1; c <= c2; c++) chapters.push(`${book} ${c}`);
+              }
+            } else if (/^\d+$/.test(seg) && maxVerse(book, +seg)) {
+              chapters.push(`${book} ${+seg}`);
+            }
+          }
+        }
+      }
+
+      return {
+        verses: [...new Set(verses)],
+        chapters: verses.length ? [] : [...new Set(chapters)]
+      };
+    }
+
+    function searchIndex(query) {
+      const parsed = parseQuery(query);
+      if (!parsed.verses.length && !parsed.chapters.length) {
+        return {
+          abstained: true,
+          reason: "No supported scripture reference (Matthew, Mark, Luke, John, or 3 Nephi 12–14) was found in that query. Phase 1 matches direct citations; Phase 2–3 will add conceptual search.",
+          keys: [],
+          results: []
+        };
+      }
+
+      const agg = new Map();
+      function addHit(pid, hit, key, isChFallback) {
+        const cur = agg.get(pid);
+        if (!cur) {
+          agg.set(pid, { hit, keys: [key], isChFallback });
+          return;
+        }
+        if (!cur.keys.includes(key)) cur.keys.push(key);
+        if (cur.isChFallback && !isChFallback) {
+          cur.hit = hit;
+          cur.isChFallback = false;
+        } else if (cur.isChFallback === isChFallback && hit.span < cur.hit.span) {
+          cur.hit = hit;
+        }
+      }
+
+      for (const vKey of parsed.verses) {
+        for (const h of (INDEX.verses[vKey] || [])) addHit(h.pid, h, vKey, false);
+        const chKey = vKey.split(":")[0];
+        for (const h of ((INDEX.chapter_refs || {})[chKey] || [])) addHit(h.pid, h, chKey, true);
+      }
+
+      for (const chKey of parsed.chapters) {
+        for (const h of ((INDEX.chapter_refs || {})[chKey] || [])) addHit(h.pid, h, chKey, false);
+        const prefix = `${chKey}:`;
+        for (const [vKey, hits] of Object.entries(INDEX.verses)) {
+          if (vKey.startsWith(prefix)) {
+            for (const h of hits) addHit(h.pid, h, vKey, false);
+          }
+        }
+      }
+
+      const allKeys = parsed.verses.length ? parsed.verses : parsed.chapters;
+      if (!agg.size) {
+        return {
+          abstained: true,
+          reason: `No direct citations of ${allKeys.slice(0, 3).join(", ")} were found in Jesus the Christ (Phase 1 covers direct citations; Phase 2 semantic matching will surface conceptual parallels).`,
+          keys: allKeys,
+          results: []
+        };
+      }
+
+      const multiQuery = parsed.verses.length > 1 || parsed.chapters.length > 0;
+      const originRank = { inline: 0, footnote: 1, heading_note: 2 };
+      const tier = s => s <= 1 ? 0 : (s <= 5 ? 1 : (s <= 15 ? 2 : 3));
+
+      const sorted = [...agg.entries()].sort((a, b) => {
+        const [pidA, infoA] = a, [pidB, infoB] = b;
+        const pA = INDEX.paragraphs[pidA], pB = INDEX.paragraphs[pidB];
+        const kA = [
+          infoA.isChFallback ? 1 : 0,
+          multiQuery ? -infoA.keys.length : 0,
+          tier(infoA.hit.span),
+          pA.section === "body" ? 0 : 1,
+          infoA.hit.span,
+          originRank[infoA.hit.origin] ?? 9,
+          pA.ch,
+          parseInt(pA.p.slice(1), 10) || 0
+        ];
+        const kB = [
+          infoB.isChFallback ? 1 : 0,
+          multiQuery ? -infoB.keys.length : 0,
+          tier(infoB.hit.span),
+          pB.section === "body" ? 0 : 1,
+          infoB.hit.span,
+          originRank[infoB.hit.origin] ?? 9,
+          pB.ch,
+          parseInt(pB.p.slice(1), 10) || 0
+        ];
+        for (let i = 0; i < kA.length; i++) {
+          if (kA[i] !== kB[i]) return kA[i] - kB[i];
+        }
+        return 0;
+      });
+
+      const results = sorted.map(([pid, info]) => {
+        const p = INDEX.paragraphs[pid];
+        const ch = INDEX.chapters[String(p.ch)];
+        return {
+          pid,
+          ch: p.ch,
+          chTitle: ch.title,
+          p: p.p,
+          section: p.section,
+          heading: p.heading || "",
+          snippet: p.snippet,
+          url: `${INDEX.meta.base_url}/${ch.slug}?lang=eng&id=${p.p}#${p.p}`,
+          cite: info.hit.cite,
+          origin: info.hit.origin,
+          span: info.hit.span,
+          matchedKeys: info.keys,
+          isChFallback: info.isChFallback
+        };
+      });
+
+      return { abstained: false, reason: "", keys: allKeys, results };
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderResults() {
+      const container = document.getElementById("results");
+      const toolbar = document.getElementById("toolbar");
+      const statusText = document.getElementById("statusText");
+
+      if (!LAST_RESPONSE) {
+        toolbar.style.display = "none";
+        container.innerHTML = "";
+        return;
+      }
+
+      if (LAST_RESPONSE.abstained) {
+        toolbar.style.display = "none";
+        container.innerHTML = `<div class="notice">${escapeHtml(LAST_RESPONSE.reason)}</div>`;
+        return;
+      }
+
+      const filtered = LAST_RESPONSE.results.filter(r =>
+        ACTIVE_FILTER === "all" ? true : r.section === ACTIVE_FILTER
+      );
+
+      toolbar.style.display = "flex";
+      const keyLabel = LAST_RESPONSE.keys.length <= 4
+        ? LAST_RESPONSE.keys.join(", ")
+        : `${LAST_RESPONSE.keys[0]} – ${LAST_RESPONSE.keys[LAST_RESPONSE.keys.length - 1]} (${LAST_RESPONSE.keys.length} verses)`;
+      statusText.textContent = `${filtered.length} match${filtered.length === 1 ? "" : "es"} for ${keyLabel}`;
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="notice">No matches in this section filter. Try switching to <strong>All</strong>.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.slice(0, 25).map(r => {
+        const specBadge = r.isChFallback
+          ? `<span class="badge badge-muted">Chapter ref</span>`
+          : (r.span === 1
+              ? `<span class="badge badge-pinpoint">Pinpoint</span>`
+              : `<span class="badge badge-range">Range (${r.span}v)</span>`);
+        const secBadge = r.section === "notes"
+          ? `<span class="badge badge-notes">Notes to Chapter</span>`
+          : `<span class="badge badge-muted">${escapeHtml(ORIGIN_LABELS[r.origin] || r.origin)}</span>`;
+
+        return `
+          <article class="result-card">
+            <div class="card-top">
+              <a class="chapter-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">
+                Chapter ${r.ch}: ${escapeHtml(r.chTitle)} (${escapeHtml(r.p)})
+              </a>
+              <div class="badges">${specBadge}${secBadge}</div>
+            </div>
+            ${r.heading ? `<div class="heading-line">${escapeHtml(r.heading)}</div>` : ""}
+            <div class="cite-line">Cited as: <strong>${escapeHtml(r.cite)}</strong> · Exact citation</div>
+            <p class="snippet">${escapeHtml(r.snippet)}</p>
+            <div class="card-footer">
+              <span class="badge badge-muted">${escapeHtml(r.p)}</span>
+              <a class="open-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">
+                Open in Gospel Library ↗
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function runQuery(q, pushUrl = true) {
+      const trimmed = (q || "").trim();
+      document.getElementById("queryInput").value = trimmed;
+      if (!INDEX || !trimmed) {
+        LAST_RESPONSE = null;
+        renderResults();
+        return;
+      }
+      if (pushUrl && window.history && window.location.protocol !== "file:") {
+        const url = new URL(window.location.href);
+        url.searchParams.set("q", trimmed);
+        window.history.replaceState({}, "", url);
+      }
+      LAST_RESPONSE = searchIndex(trimmed);
+      if (SYNC_PICKER && LAST_RESPONSE.keys.length) {
+        SYNC_PICKER(LAST_RESPONSE.keys[0]);
+      }
+      renderResults();
+    }
+
+    function initPickers() {
+      const bookEl = document.getElementById("bookSelect");
+      const chEl = document.getElementById("chapterSelect");
+      const vEl = document.getElementById("verseSelect");
+
+      function populateChapters() {
+        const chNums = Object.keys(SCRIPTURE_CHAPTER_VERSES[bookEl.value]).map(Number).sort((a, b) => a - b);
+        chEl.innerHTML = chNums.map(ch => `<option value="${ch}">Ch. ${ch}</option>`).join("");
+        populateVerses();
+      }
+
+      function populateVerses() {
+        const maxV = maxVerse(bookEl.value, +chEl.value) || 0;
+        vEl.innerHTML = `<option value="">Whole ch.</option>` +
+          Array.from({ length: maxV }, (_, i) => `<option value="${i + 1}">v. ${i + 1}</option>`).join("");
+      }
+
+      SYNC_PICKER = function(firstKey) {
+        const m = /^(Matt|Mark|Luke|John|3 Ne) (\d+)(?::(\d+))?$/.exec(firstKey);
+        if (!m) return;
+        bookEl.value = m[1];
+        populateChapters();
+        chEl.value = m[2];
+        populateVerses();
+        vEl.value = m[3] || "";
+      };
+
+      bookEl.addEventListener("change", populateChapters);
+      chEl.addEventListener("change", populateVerses);
+      document.getElementById("pickerGo").addEventListener("click", () => {
+        const q = vEl.value ? `${bookEl.value} ${chEl.value}:${vEl.value}` : `${bookEl.value} ${chEl.value}`;
+        runQuery(q);
+      });
+      populateChapters();
+    }
+
+    function onIndexLoaded(data) {
+      INDEX = data;
+      document.getElementById("loadError").style.display = "none";
+      const st = data.meta.stats;
+      document.getElementById("metaFooter").innerHTML =
+        `Index loaded: <strong>${st.unique_verses_indexed.toLocaleString()}</strong> scripture verses (Gospels + 3 Nephi 12–14) across ` +
+        `<strong>${st.paragraphs_indexed}</strong> paragraphs in <em>Jesus the Christ</em> (${st.chapters_parsed} chapters). ` +
+        `Links open official <code>churchofjesuschrist.org</code> anchors.`;
+
+      // Check URL params (?q=... or Web Share Target ?text=...&url=...)
+      const params = new URLSearchParams(window.location.search);
+      const incoming = params.get("q") || [params.get("title"), params.get("text"), params.get("url")].filter(Boolean).join(" ");
+      if (incoming.trim()) {
+        runQuery(incoming, false);
+      }
+    }
+
+    async function loadIndex() {
+      const candidates = ["../data/index/jtc_index.json", "./jtc_index.json", "/data/index/jtc_index.json"];
+      for (const path of candidates) {
+        try {
+          const resp = await fetch(path);
+          if (resp.ok) {
+            onIndexLoaded(await resp.json());
+            return;
+          }
+        } catch (_) {}
+      }
+
+      const errBox = document.getElementById("loadError");
+      errBox.style.display = "block";
+      errBox.innerHTML = `
+        <strong>Could not auto-load <code>jtc_index.json</code>.</strong>
+        If you opened this file directly via <code>file://</code>, start a local server from the repo root
+        (<code>.venv/bin/python -m http.server 8000</code> and visit <code>http://localhost:8000/web/</code>),
+        or select <code>data/index/jtc_index.json</code> below:
+        <div class="file-fallback">
+          <input type="file" id="manualIndexFile" accept=".json">
+        </div>
+      `;
+      document.getElementById("manualIndexFile").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        onIndexLoaded(JSON.parse(await file.text()));
+      });
+    }
+
+    document.getElementById("searchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runQuery(document.getElementById("queryInput").value);
+    });
+
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => runQuery(btn.dataset.q));
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        ACTIVE_FILTER = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach(b => {
+          const isActive = b === btn;
+          b.classList.toggle("active", isActive);
+          b.setAttribute("aria-pressed", String(isActive));
+        });
+        renderResults();
+      });
+    });
+
+    initPickers();
+    loadIndex();
+  </script>
+</body>
+</html>
