@@ -4,7 +4,7 @@ Personal study tool mapping New Testament Gospel verses (and, in later phases, a
 
 ## Phase 1 — Static Regex Index (Complete)
 
-- **Coverage:** 3,554 / 3,888 verses (**91.4%**) across the four KJV Gospels (3,445 / 3,779 = 91.2%) plus **3 Nephi 12–14** (109 / 109 = **100.0%**) directly indexed across 42 chapters of *Jesus the Christ*.
+- **Coverage:** Direct citations across the four KJV Gospels (3,445 / 3,779 = 91.2%), **3 Nephi 11–30** (Christ's ministry among the Nephites), and **Joseph Smith—Matthew 1** (Chapters 32 & 41).
 - **Accuracy (`eval/golden_set.json`, Phase 1 subset):** 100.0% Recall@3, >0.92 MRR, 100.0% abstention accuracy.
 - **Index bundle:** `data/index/jtc_index.json` (zero backend).
 

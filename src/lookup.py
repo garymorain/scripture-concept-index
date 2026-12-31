@@ -66,7 +66,7 @@ class JTCIndex:
                 "query": query,
                 "parsed_keys": [],
                 "abstained": True,
-                "reason": "No supported scripture reference (Matthew, Mark, Luke, John, or 3 Nephi 12–14) detected in query.",
+                "reason": "No supported scripture reference (Matthew, Mark, Luke, John, 3 Nephi 11–30, or Joseph Smith—Matthew) detected in query.",
                 "results": [],
             }
 

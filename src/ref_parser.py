@@ -39,16 +39,37 @@ GOSPEL_VERSE_COUNTS: dict[str, list[int]] = {
     ],
 }
 
-# Supported scripture chapter -> verse count map (Four Gospels + 3 Nephi 12-14 Sermon at the Temple).
+# Supported scripture chapter -> verse count map
+# (Four Gospels + 3 Nephi 11-30 + Joseph Smith—Matthew 1).
 SCRIPTURE_CHAPTER_VERSES: dict[str, dict[int, int]] = {
     **{
         book: {ch: count for ch, count in enumerate(counts, 1)}
         for book, counts in GOSPEL_VERSE_COUNTS.items()
     },
     "3 Ne": {
+        11: 41,
         12: 48,
         13: 34,
         14: 27,
+        15: 24,
+        16: 20,
+        17: 25,
+        18: 39,
+        19: 36,
+        20: 46,
+        21: 29,
+        22: 17,
+        23: 14,
+        24: 18,
+        25: 6,
+        26: 21,
+        27: 33,
+        28: 40,
+        29: 9,
+        30: 2,
+    },
+    "JS-M": {
+        1: 55,
     },
 }
 
@@ -58,6 +79,7 @@ BOOK_FULL_NAME: dict[str, str] = {
     "Luke": "Luke",
     "John": "John",
     "3 Ne": "3 Nephi",
+    "JS-M": "Joseph Smith—Matthew",
 }
 
 URL_SLUG_TO_BOOK: dict[tuple[str, str], str] = {
@@ -66,6 +88,7 @@ URL_SLUG_TO_BOOK: dict[tuple[str, str], str] = {
     ("nt", "luke"): "Luke",
     ("nt", "john"): "John",
     ("bofm", "3-ne"): "3 Ne",
+    ("pgp", "js-m"): "JS-M",
 }
 
 BOOK_ALIASES: dict[str, str] = {
@@ -99,6 +122,15 @@ BOOK_ALIASES: dict[str, str] = {
     "iii ne": "3 Ne",
     "third nephi": "3 Ne",
     "third ne": "3 Ne",
+    "joseph smith matthew": "JS-M",
+    "joseph smith matt": "JS-M",
+    "js-m": "JS-M",
+    "js m": "JS-M",
+    "jsm": "JS-M",
+    "js-matt": "JS-M",
+    "js matt": "JS-M",
+    "js-matthew": "JS-M",
+    "js matthew": "JS-M",
 }
 
 DASH_CHARS = r"[\-\u2010\u2011\u2012\u2013\u2014\u2212]"
@@ -112,10 +144,18 @@ _NO_EPISTLE_PREFIX = (
     r"(?<!\bfirst\s)(?<!\bsecond\s)(?<!\bthird\s)"
 )
 
+_JSM_BOOK_PATTERN = (
+    rf"(?:Joseph\s+Smith(?:\s*{DASH_CHARS}+\s*|\s+)(?:Matthew|Matt\.?)"
+    rf"|J\.?S\.?(?:\s*{DASH_CHARS}+\s*|\s+)(?:Matthew|Matt\.?|M\.?)|JSM\.?)"
+)
+
 _BOOK_PATTERN = (
-    r"(?:(?:3|3rd|III|Third)\s+(?:Nephi|Ne\.?)|3Ne\.?"
+    rf"(?:{_JSM_BOOK_PATTERN}"
+    r"|(?:3|3rd|III|Third)\s+(?:Nephi|Ne\.?)|3Ne\.?"
     r"|(?:St\.?\s+)?(?:Matthew|Matt\.?|Mat\.?|Mt\.?|Mark|Mrk\.?|Mk\.?|Luke|Luk\.?|Lk\.?|John|Jhn\.?|Jn\.?))"
 )
+
+_BARE_JSM_RE = re.compile(rf"(?<![A-Za-z0-9])(?P<book>{_JSM_BOOK_PATTERN})(?![A-Za-z0-9])", re.IGNORECASE)
 
 # After a book name, capture the chapter/verse spec sequence (may include semicolons for same book,
 # e.g., "Matt. 5:3–12; 6:9–13" or "Luke 2:1, 4–7, 11").
@@ -152,7 +192,7 @@ _JSM_BEFORE_RE = re.compile(
 
 # URL regex for churchofjesuschrist.org supported scripture links (useful for share sheets!)
 _SCRIPTURE_URL_RE = re.compile(
-    r"(?:https?://(?:www\.)?churchofjesuschrist\.org)?/study/scriptures/(?:nt/(?:matt|mark|luke|john)|bofm/3-ne)/\d+(?:\?[^\s\"'<>)]*)?(?:#[^\s\"'<>)]*)?",
+    r"(?:https?://(?:www\.)?churchofjesuschrist\.org)?/study/scriptures/(?:nt/(?:matt|mark|luke|john)|bofm/3-ne|pgp/js-m)/\d+(?:\?[^\s\"'<>)]*)?(?:#[^\s\"'<>)]*)?",
     re.IGNORECASE,
 )
 
@@ -190,7 +230,11 @@ class Citation:
 
 
 def normalize_book(name: str) -> str | None:
-    cleaned = re.sub(r"\s+", " ", name.strip()).rstrip(".").lower()
+    cleaned = re.sub(rf"\s*{DASH_CHARS}+\s*", " ", name.strip())
+    cleaned = re.sub(r"\.", "", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip().lower()
+    if cleaned in ("j s m", "js m", "jsm"):
+        return "JS-M"
     return BOOK_ALIASES.get(cleaned)
 
 
@@ -338,7 +382,7 @@ def parse_scripture_href(href: str, anchor_text: str = "") -> Citation | None:
     parsed = urlparse(href)
     path = parsed.path.rstrip("/")
     m = re.search(
-        r"/study/scriptures/(nt|bofm)/(matt|mark|luke|john|3-ne)/(\d+)$",
+        r"/study/scriptures/(nt|bofm|pgp)/(matt|mark|luke|john|3-ne|js-m)/(\d+)$",
         path,
         re.IGNORECASE,
     )
@@ -356,19 +400,36 @@ def parse_scripture_href(href: str, anchor_text: str = "") -> Citation | None:
     id_param = unquote(qs.get("id", [""])[0])
     raw = " ".join(anchor_text.split()) if anchor_text else f"{book} {chapter}"
 
-    # Check if anchor_text specifies a multi-chapter range (e.g. "Matt. 5–7" or "5:3–6:4")
-    # when the href only points to the starting chapter.
-    if anchor_text:
+    # Check if anchor_text specifies a multi-chapter range (e.g. "Matt. 5–7", "3 Nephi 11–18")
+    # or comma chapter list (e.g. "3 Nephi 26, 27") when the href points to the starting chapter.
+    if anchor_text and not id_param:
         m_ch_range = re.search(
             rf"\b{chapter}\s*{DASH_CHARS}\s*(\d+)\b(?!\s*:)", anchor_text
         )
-        if m_ch_range and not id_param:
+        if m_ch_range:
             end_ch = int(m_ch_range.group(1))
             if is_valid_chapter(book, end_ch) and end_ch > chapter:
                 return Citation(
                     book=book,
                     raw=raw,
-                    chapters=tuple(f"{book} {c}" for c in range(chapter, end_ch + 1)),
+                    chapters=tuple(
+                        f"{book} {c}"
+                        for c in range(chapter, end_ch + 1)
+                        if is_valid_chapter(book, c)
+                    ),
+                    source="href",
+                )
+        m_ch_list = re.search(
+            rf"\b{chapter}((?:\s*,\s*\d+)+)\b(?!\s*:)", anchor_text
+        )
+        if m_ch_list:
+            extra = [int(x.strip()) for x in m_ch_list.group(1).split(",") if x.strip().isdigit()]
+            valid_chs = [chapter] + [c for c in extra if is_valid_chapter(book, c)]
+            if len(valid_chs) > 1:
+                return Citation(
+                    book=book,
+                    raw=raw,
+                    chapters=tuple(f"{book} {c}" for c in dict.fromkeys(valid_chs)),
                     source="href",
                 )
 
@@ -475,8 +536,24 @@ def extract_citations_from_text(
 
 def parse_user_query(query: str) -> list[Citation]:
     """Parse a user query or pasted Gospel Library share text (case-insensitive)."""
-    return extract_citations_from_text(
+    citations = extract_citations_from_text(
         query,
         case_sensitive_book=False,
         allow_chapter_only=True,
     )
+    if not citations:
+        # Allow standalone "Joseph Smith -- Matthew" / "JS-M" (single-chapter book)
+        m_jsm = _BARE_JSM_RE.search(query)
+        if m_jsm:
+            # Make sure user didn't pass an invalid verse/chapter number after it (e.g. "JS-M 1:99" or "JS-M 2:1")
+            trailing = query[m_jsm.end() :].lstrip()
+            if not re.match(r"^\d+", trailing):
+                citations.append(
+                    Citation(
+                        book="JS-M",
+                        raw=m_jsm.group("book").strip(),
+                        chapters=("JS-M 1",),
+                        source="regex",
+                    )
+                )
+    return citations

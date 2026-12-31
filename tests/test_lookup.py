@@ -62,7 +62,7 @@ def test_lookup_range_and_chapter_queries():
 
 
 @pytest.mark.skipif(not INDEX_PATH.exists(), reason="jtc_index.json not built yet")
-def test_lookup_third_nephi_sermon_on_the_mount():
+def test_lookup_third_nephi_ministry():
     idx = JTCIndex.load(INDEX_PATH)
 
     res = idx.search("3 Nephi 12:48")
@@ -71,11 +71,46 @@ def test_lookup_third_nephi_sermon_on_the_mount():
 
     res_3 = idx.search("3 Ne 12:3")
     assert not res_3["abstained"]
-    # Cited in both Chapter 17 (Sermon on the Mount) and Chapter 39 (Western Hemisphere)
     chapters = {r.chapter for r in res_3["results"]}
     assert 17 in chapters
     assert 39 in chapters
 
+    # 3 Nephi 11:7 (Father's introduction) -> Ch 4 & Ch 39
+    res_11 = idx.search("3 Nephi 11:7")
+    assert not res_11["abstained"]
+    assert {r.chapter for r in res_11["results"]}.issuperset({4, 39})
+
+    # 3 Nephi 28:6 (Three Nephites) -> Ch 39
+    res_28 = idx.search("3 Nephi 28:6")
+    assert not res_28["abstained"]
+    assert any(r.chapter == 39 for r in res_28["results"][:3])
+
+    # Invalid verse (3 Nephi 11 has 41 verses)
     res_out = idx.search("3 Nephi 11:48")
     assert res_out["abstained"] is True
+
+
+@pytest.mark.skipif(not INDEX_PATH.exists(), reason="jtc_index.json not built yet")
+def test_lookup_joseph_smith_matthew():
+    idx = JTCIndex.load(INDEX_PATH)
+
+    # Direct verse citation in Chapter 32 (p7) + chapter-level ref in Chapter 32 (p1)
+    res_27 = idx.search("Joseph Smith -- Matthew 1:27")
+    assert not res_27["abstained"]
+    assert res_27["results"][0].chapter == 32
+    assert res_27["results"][0].paragraph_id == "p7"
+
+    # Direct verse citation in Chapter 41 (p57)
+    res_31 = idx.search("JS-M 1:31")
+    assert not res_31["abstained"]
+    assert res_31["results"][0].chapter == 41
+    assert res_31["results"][0].paragraph_id == "p57"
+
+    # Bare book query ("Joseph Smith -- Matthew") surfaces both Ch 32 and Ch 41
+    res_all = idx.search("Joseph Smith -- Matthew")
+    assert not res_all["abstained"]
+    chapters = {r.chapter for r in res_all["results"]}
+    assert 32 in chapters
+    assert 41 in chapters
+
 

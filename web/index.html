@@ -349,7 +349,7 @@
   <div class="wrap">
     <header>
       <h1>Scripture Concept Index</h1>
-      <p class="subtitle">Map Gospel &amp; 3 Nephi 12–14 verses to chapters &amp; paragraphs in <em>Jesus the Christ</em> (Phase 1 · Direct Citations)</p>
+      <p class="subtitle">Map Gospel, 3 Nephi 11–30 &amp; JS—Matthew verses to chapters &amp; paragraphs in <em>Jesus the Christ</em> (Phase 1 · Direct Citations)</p>
     </header>
 
     <section class="search-card">
@@ -357,7 +357,7 @@
         <input
           id="queryInput"
           type="search"
-          placeholder="e.g. Matt 5:3-12, 3 Nephi 12:48, John 3:16, or paste Gospel Library share text"
+          placeholder="e.g. Matt 5:3-12, 3 Nephi 12:48, JS-M 1:27, or paste Gospel Library share text"
           autocomplete="off"
           spellcheck="false"
         >
@@ -370,7 +370,8 @@
           <option value="Mark">Mark</option>
           <option value="Luke">Luke</option>
           <option value="John">John</option>
-          <option value="3 Ne">3 Nephi (12–14)</option>
+          <option value="3 Ne">3 Nephi (11–30)</option>
+          <option value="JS-M">Joseph Smith—Matthew</option>
         </select>
         <select id="chapterSelect" aria-label="Chapter"></select>
         <select id="verseSelect" aria-label="Verse"></select>
@@ -380,10 +381,10 @@
       <div class="chips" aria-label="Example queries">
         <button type="button" class="chip" data-q="Matt 5:3-12">Matt 5:3–12</button>
         <button type="button" class="chip" data-q="3 Nephi 12:48">3 Ne 12:48</button>
+        <button type="button" class="chip" data-q="JS-M 1:27">JS—M 1:27</button>
         <button type="button" class="chip" data-q="Luke 2:7">Luke 2:7</button>
         <button type="button" class="chip" data-q="John 3:16">John 3:16</button>
         <button type="button" class="chip" data-q="Mark 4:39">Mark 4:39</button>
-        <button type="button" class="chip" data-q="Luke 15:11-32">Luke 15:11–32</button>
         <button type="button" class="chip" data-q="Matt 26:39">Matt 26:39</button>
       </div>
     </section>
@@ -419,7 +420,13 @@
       Mark: Object.fromEntries(GOSPEL_VERSE_COUNTS.Mark.map((c, i) => [i + 1, c])),
       Luke: Object.fromEntries(GOSPEL_VERSE_COUNTS.Luke.map((c, i) => [i + 1, c])),
       John: Object.fromEntries(GOSPEL_VERSE_COUNTS.John.map((c, i) => [i + 1, c])),
-      "3 Ne": { 12: 48, 13: 34, 14: 27 }
+      "3 Ne": {
+        11: 41, 12: 48, 13: 34, 14: 27, 15: 24,
+        16: 20, 17: 25, 18: 39, 19: 36, 20: 46,
+        21: 29, 22: 17, 23: 14, 24: 18, 25: 6,
+        26: 21, 27: 33, 28: 40, 29: 9, 30: 2
+      },
+      "JS-M": { 1: 55 }
     };
 
     const BOOK_ALIASES = {
@@ -434,7 +441,10 @@
       "3 nephi": "3 Ne", "3 ne": "3 Ne", "3ne": "3 Ne",
       "3rd nephi": "3 Ne", "3rd ne": "3 Ne",
       "iii nephi": "3 Ne", "iii ne": "3 Ne",
-      "third nephi": "3 Ne", "third ne": "3 Ne"
+      "third nephi": "3 Ne", "third ne": "3 Ne",
+      "joseph smith matthew": "JS-M", "joseph smith matt": "JS-M",
+      "js m": "JS-M", "j s m": "JS-M", "jsm": "JS-M",
+      "js matt": "JS-M", "js matthew": "JS-M"
     };
 
     const URL_SLUG_TO_BOOK = {
@@ -442,7 +452,8 @@
       "nt/mark": "Mark",
       "nt/luke": "Luke",
       "nt/john": "John",
-      "bofm/3-ne": "3 Ne"
+      "bofm/3-ne": "3 Ne",
+      "pgp/js-m": "JS-M"
     };
     const ORIGIN_LABELS = { inline: "Inline", footnote: "Footnote", heading_note: "Section heading" };
 
@@ -473,7 +484,7 @@
     }
 
     function parseUrlCitations(text) {
-      const re = /(?:https?:\/\/(?:www\.)?churchofjesuschrist\.org)?\/study\/scriptures\/(nt\/(?:matt|mark|luke|john)|bofm\/3-ne)\/(\d+)(?:\?[^\s"'<>)]*)?(?:#[^\s"'<>)]*)?/gi;
+      const re = /(?:https?:\/\/(?:www\.)?churchofjesuschrist\.org)?\/study\/scriptures\/(nt\/(?:matt|mark|luke|john)|bofm\/3-ne|pgp\/js-m)\/(\d+)(?:\?[^\s"'<>)]*)?(?:#[^\s"'<>)]*)?/gi;
       const verses = [];
       const chapters = [];
       let m;
@@ -510,15 +521,21 @@
       const chapters = [...fromUrl.chapters];
 
       const dash = "[\\-\\u2010\\u2011\\u2012\\u2013\\u2014\\u2212]";
-      const bookPat = "(?:(?:3|3rd|III|Third)\\s+(?:Nephi|Ne\\.?)|3Ne\\.?|(?:St\\.?\\s+)?(?:Matthew|Matt\\.?|Mat\\.?|Mt\\.?|Mark|Mrk\\.?|Mk\\.?|Luke|Luk\\.?|Lk\\.?|John|Jhn\\.?|Jn\\.?))";
+      const jsmBookPat = `(?:Joseph\\s+Smith(?:\\s*${dash}+\\s*|\\s+)(?:Matthew|Matt\\.?)|J\\.?S\\.?(?:\\s*${dash}+\\s*|\\s+)(?:Matthew|Matt\\.?|M\\.?)|JSM\\.?)`;
+      const bookPat = `(?:${jsmBookPat}|(?:3|3rd|III|Third)\\s+(?:Nephi|Ne\\.?)|3Ne\\.?|(?:St\\.?\\s+)?(?:Matthew|Matt\\.?|Mat\\.?|Mt\\.?|Mark|Mrk\\.?|Mk\\.?|Luke|Luk\\.?|Lk\\.?|John|Jhn\\.?|Jn\\.?))`;
       const specUnit = `\\d+(?:\\s*:\\s*\\d+(?:\\s*${dash}\\s*(?:\\d+\\s*:\\s*)?\\d+)?(?:\\s*,\\s*(?:\\d+\\s*:\\s*)?\\d+(?:\\s*${dash}\\s*(?:\\d+\\s*:\\s*)?\\d+)?)*|\\s*${dash}\\s*\\d+)?`;
       const citeRe = new RegExp(`(?<![A-Za-z0-9])(${bookPat})\\s+(${specUnit}(?:\\s*;\\s*${specUnit})*)`, "gi");
       const epistleRe = /(?:^|[^A-Za-z0-9])(?:[123]|1st|2nd|3rd|I{1,3}|First|Second|Third)\s+$/i;
-      const jsmRe = new RegExp(`(?:Joseph\\s+Smith|JS)\\s*${dash}\\s*$`, "i");
+      const jsmRe = new RegExp(`(?:Joseph\\s+Smith|JS)\\s*${dash}+\\s*$`, "i");
 
       let m;
       while ((m = citeRe.exec(fromUrl.stripped)) !== null) {
-        const bookRaw = m[1].replace(/\s+/g, " ").trim().replace(/\.$/, "").toLowerCase();
+        const bookRaw = m[1]
+          .replace(new RegExp(`\\s*${dash}+\\s*`, "g"), " ")
+          .replace(/\./g, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .toLowerCase();
         const book = BOOK_ALIASES[bookRaw];
         if (!book) continue;
         const prefix = fromUrl.stripped.slice(Math.max(0, m.index - 20), m.index);
@@ -567,6 +584,16 @@
         }
       }
 
+      // Allow bare "Joseph Smith -- Matthew" / "JS-M" (single-chapter book)
+      if (!verses.length && !chapters.length) {
+        const bareJsmRe = new RegExp(`(?<![A-Za-z0-9])(${jsmBookPat})(?![A-Za-z0-9])`, "i");
+        const mj = bareJsmRe.exec(fromUrl.stripped);
+        if (mj) {
+          const trailing = fromUrl.stripped.slice(mj.index + mj[0].length).trimStart();
+          if (!/^\d+/.test(trailing)) chapters.push("JS-M 1");
+        }
+      }
+
       return {
         verses: [...new Set(verses)],
         chapters: verses.length ? [] : [...new Set(chapters)]
@@ -578,7 +605,7 @@
       if (!parsed.verses.length && !parsed.chapters.length) {
         return {
           abstained: true,
-          reason: "No supported scripture reference (Matthew, Mark, Luke, John, or 3 Nephi 12–14) was found in that query. Phase 1 matches direct citations; Phase 2–3 will add conceptual search.",
+          reason: "No supported scripture reference (Matthew, Mark, Luke, John, 3 Nephi 11–30, or Joseph Smith—Matthew) was found in that query. Phase 1 matches direct citations; Phase 2–3 will add conceptual search.",
           keys: [],
           results: []
         };
@@ -790,7 +817,7 @@
       }
 
       SYNC_PICKER = function(firstKey) {
-        const m = /^(Matt|Mark|Luke|John|3 Ne) (\d+)(?::(\d+))?$/.exec(firstKey);
+        const m = /^(Matt|Mark|Luke|John|3 Ne|JS-M) (\d+)(?::(\d+))?$/.exec(firstKey);
         if (!m) return;
         bookEl.value = m[1];
         populateChapters();
@@ -813,7 +840,7 @@
       document.getElementById("loadError").style.display = "none";
       const st = data.meta.stats;
       document.getElementById("metaFooter").innerHTML =
-        `Index loaded: <strong>${st.unique_verses_indexed.toLocaleString()}</strong> scripture verses (Gospels + 3 Nephi 12–14) across ` +
+        `Index loaded: <strong>${st.unique_verses_indexed.toLocaleString()}</strong> scripture verses (Gospels, 3 Nephi 11–30 &amp; JS—M) across ` +
         `<strong>${st.paragraphs_indexed}</strong> paragraphs in <em>Jesus the Christ</em> (${st.chapters_parsed} chapters). ` +
         `Links open official <code>churchofjesuschrist.org</code> anchors.`;
 

@@ -68,7 +68,7 @@ def verify_index_offline(index_path: Path, html_dir: Path) -> tuple[list[str], d
     # 4. Verify every verse key and hit reference
     by_book = Counter()
     for v_key, hits in verses.items():
-        m = re.fullmatch(r"(Matt|Mark|Luke|John|3 Ne) (\d+):(\d+)", v_key)
+        m = re.fullmatch(r"(Matt|Mark|Luke|John|3 Ne|JS-M) (\d+):(\d+)", v_key)
         if not m:
             errors.append(f"Malformed verse key: {v_key}")
             continue
@@ -85,7 +85,7 @@ def verify_index_offline(index_path: Path, html_dir: Path) -> tuple[list[str], d
 
     # 5. Verify chapter_refs
     for ch_key, hits in chapter_refs.items():
-        m = re.fullmatch(r"(Matt|Mark|Luke|John|3 Ne) (\d+)", ch_key)
+        m = re.fullmatch(r"(Matt|Mark|Luke|John|3 Ne|JS-M) (\d+)", ch_key)
         if not m or not is_valid_chapter(m.group(1), int(m.group(2))):
             errors.append(f"Invalid chapter_ref key: {ch_key}")
             continue

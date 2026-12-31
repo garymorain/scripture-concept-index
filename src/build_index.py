@@ -52,6 +52,7 @@ def _format_cite_label(book: str, raw: str) -> str:
         for prefix in (
             "matt", "mat.", "mt", "mark", "mrk", "mk", "luke", "luk", "lk",
             "john", "jhn", "jn", "st", "3 ne", "3ne", "3rd ne", "iii ne", "third ne",
+            "joseph smith", "js",
         )
     ):
         return cleaned
@@ -61,6 +62,7 @@ def _format_cite_label(book: str, raw: str) -> str:
         "Luke": "Luke",
         "John": "John",
         "3 Ne": "3 Nephi",
+        "JS-M": "Joseph Smith—Matthew",
     }
     return f"{full_names[book]} ({cleaned})"
 

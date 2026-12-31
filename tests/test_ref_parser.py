@@ -129,11 +129,31 @@ def test_user_query_case_insensitive_and_share_snippet():
     assert cits2[0].verses == ("Matt 5:3", "Matt 5:4", "Matt 5:5")
 
 
-def test_blocks_joseph_smith_matthew():
-    text = "Compare Joseph Smith—Matthew 1:4 and Joseph Smith-Matthew 1 with Matt. 24:3."
+def test_joseph_smith_matthew_variants():
+    text = "Compare Joseph Smith—Matthew 1:27 and JS-M 1:31, 36 with Matt. 24:3."
     cits = extract_citations_from_text(text)
-    assert len(cits) == 1
-    assert cits[0].verses == ("Matt 24:3",)
+    assert len(cits) == 3
+    assert cits[0].book == "JS-M"
+    assert cits[0].verses == ("JS-M 1:27",)
+    assert cits[1].book == "JS-M"
+    assert cits[1].verses == ("JS-M 1:31", "JS-M 1:36")
+    assert cits[2].book == "Matt"
+    assert cits[2].verses == ("Matt 24:3",)
+
+    # Double-hyphen with spaces, bare book query, and href
+    assert parse_user_query("Joseph Smith -- Matthew 1:27")[0].verses == ("JS-M 1:27",)
+    assert parse_user_query("Joseph Smith -- Matthew")[0].chapters == ("JS-M 1",)
+    assert parse_user_query("jsm")[0].chapters == ("JS-M 1",)
+    assert parse_user_query("JS-M 1:99") == []
+    assert parse_user_query("JS-M 2:1") == []
+
+    href_cit = parse_scripture_href(
+        "/study/scriptures/pgp/js-m/1?lang=eng&id=p31%2Cp36#p31",
+        "Joseph Smith—Matthew 1:31, 36",
+    )
+    assert href_cit is not None
+    assert href_cit.book == "JS-M"
+    assert href_cit.verses == ("JS-M 1:31", "JS-M 1:36")
 
 
 def test_comma_separated_chapter_colon_verse():
@@ -142,22 +162,22 @@ def test_comma_separated_chapter_colon_verse():
     assert cits[0].verses == ("Mark 6:5", "Mark 7:33", "Mark 8:23")
 
 
-def test_third_nephi_12_to_14():
+def test_third_nephi_11_to_30():
     cits = parse_user_query("3 Nephi 12:48")
     assert len(cits) == 1
     assert cits[0].book == "3 Ne"
     assert cits[0].verses == ("3 Ne 12:48",)
 
-    cits_range = extract_citations_from_text("3 Ne. 12:1–3; 14:24–27")
+    cits_range = extract_citations_from_text("3 Ne. 11:7; 12:1–3; 28:1–2; 30:2")
     assert len(cits_range) == 1
     assert cits_range[0].verses == (
+        "3 Ne 11:7",
         "3 Ne 12:1",
         "3 Ne 12:2",
         "3 Ne 12:3",
-        "3 Ne 14:24",
-        "3 Ne 14:25",
-        "3 Ne 14:26",
-        "3 Ne 14:27",
+        "3 Ne 28:1",
+        "3 Ne 28:2",
+        "3 Ne 30:2",
     )
 
     cits_href = parse_scripture_href(
@@ -167,13 +187,19 @@ def test_third_nephi_12_to_14():
     assert cits_href.book == "3 Ne"
     assert len(cits_href.verses) == 18
 
-    # Chapters outside 12-14 (and invalid verse 11:48) must be rejected
+    cits_ch_list = parse_scripture_href(
+        "/study/scriptures/bofm/3-ne/26?lang=eng", "3 Nephi 26, 27"
+    )
+    assert cits_ch_list is not None
+    assert cits_ch_list.chapters == ("3 Ne 26", "3 Ne 27")
+
+    # Invalid verse (3 Nephi 11 only has 41 verses) and chapters outside 11-30 must be rejected
     assert parse_user_query("3 Nephi 11:48") == []
-    assert parse_user_query("3 Nephi 11:7") == []
-    assert parse_user_query("3 Nephi 15:1") == []
+    assert parse_user_query("3 Nephi 10:1") == []
+    assert parse_user_query("3 Nephi 1:1") == []
     assert parse_user_query("1 Nephi 3:7") == []
     assert (
-        parse_scripture_href("/study/scriptures/bofm/3-ne/11?lang=eng&id=p7#p7", "3 Nephi 11:7")
+        parse_scripture_href("/study/scriptures/bofm/3-ne/1?lang=eng&id=p13#p13", "3 Nephi 1:13")
         is None
     )
 
