@@ -54,8 +54,8 @@
     {"id": "d50", "category": "direct_citation", "min_phase": 1, "query": "JS-M 1:31", "expected_chapters": [41], "abstain": false, "notes": "JS-M 1:31 gospel preached in all the world / Restoration"},
     {"id": "d51", "category": "direct_citation", "min_phase": 1, "query": "Joseph Smith -- Matthew", "expected_chapters": [32, 41], "abstain": false, "notes": "Whole-book query for JS-M"},
 
-    {"id": "n01", "category": "out_of_scope", "min_phase": 1, "query": "1 John 4:8", "expected_chapters": [], "abstain": true, "notes": "Epistle of John, not Gospel of John"},
-    {"id": "n02", "category": "out_of_scope", "min_phase": 1, "query": "III John 1:4", "expected_chapters": [], "abstain": true, "notes": "Third Epistle of John"},
+    {"id": "n01", "category": "out_of_scope", "min_phase": 1, "max_phase": 3, "query": "1 John 4:8", "expected_chapters": [], "abstain": true, "notes": "Epistle of John, out of scope before Phase 4 full-NT"},
+    {"id": "n02", "category": "out_of_scope", "min_phase": 1, "max_phase": 3, "query": "III John 1:4", "expected_chapters": [], "abstain": true, "notes": "Third Epistle of John, out of scope before Phase 4 full-NT"},
     {"id": "n03", "category": "out_of_scope", "min_phase": 1, "query": "Joseph Smith—History 1:17", "expected_chapters": [], "abstain": true, "notes": "JS-H is out of scope for Phase 1"},
     {"id": "n04", "category": "out_of_scope", "min_phase": 1, "query": "Alma 32:21", "expected_chapters": [], "abstain": true, "notes": "Book of Mormon (out of scope for Phase 1 Gospels)"},
     {"id": "n05", "category": "out_of_scope", "min_phase": 1, "query": "Doctrine and Covenants 89:18", "expected_chapters": [], "abstain": true, "notes": "Word of Wisdom"},
@@ -98,6 +98,18 @@
     {"id": "m09", "category": "modern_phrasing", "min_phase": 3, "query": "Father, if you are willing, take this cup from me; yet not my will, but yours be done.", "expected_chapters": [33], "abstain": false, "notes": "NIV phrasing of Luke 22:42 (Gethsemane)"},
     {"id": "m10", "category": "modern_phrasing", "min_phase": 3, "query": "A Samaritan traveler had compassion on the wounded man and bandaged his wounds with oil and wine.", "expected_chapters": [26], "abstain": false, "notes": "Modern paraphrase of Parable of the Good Samaritan"},
     {"id": "m11", "category": "modern_phrasing", "min_phase": 3, "query": "Why did Jesus drive the money changers out of the temple?", "expected_chapters": [12, 30], "abstain": false, "notes": "Plain-English question on cleansing the temple"},
-    {"id": "m12", "category": "modern_phrasing", "min_phase": 3, "query": "How did Christ minister to the Nephites in the Americas after his resurrection?", "expected_chapters": [39], "abstain": false, "notes": "Plain-English question on Ch 39"}
+    {"id": "m12", "category": "modern_phrasing", "min_phase": 3, "query": "How did Christ minister to the Nephites in the Americas after his resurrection?", "expected_chapters": [39], "abstain": false, "notes": "Plain-English question on Ch 39"},
+
+    {"id": "ms01", "category": "phase4_ntsm", "min_phase": 4, "query": "Acts 2:38", "expected_units": ["ntsm:29"], "abstain": false, "notes": "Day of Pentecost - Repent and be baptized"},
+    {"id": "ms02", "category": "phase4_ntsm", "min_phase": 4, "query": "Romans 8:28", "expected_units": ["ntsm:36"], "abstain": false, "notes": "All things work together for good"},
+    {"id": "ms03", "category": "phase4_ntsm", "min_phase": 4, "query": "1 Corinthians 15:20-22", "expected_units": ["ntsm:40", "jtc:37"], "abstain": false, "notes": "Resurrection - As in Adam all die, even so in Christ"},
+    {"id": "ms04", "category": "phase4_ntsm", "min_phase": 4, "query": "Ephesians 4:11-14", "expected_units": ["ntsm:44"], "abstain": false, "notes": "Apostles and prophets for the perfecting of the Saints"},
+    {"id": "ms05", "category": "phase4_ntsm", "min_phase": 4, "query": "Hebrews 11:1", "expected_units": ["ntsm:49"], "abstain": false, "notes": "Faith is the substance of things hoped for"},
+    {"id": "ms06", "category": "phase4_ntsm", "min_phase": 4, "query": "James 1:5", "expected_units": ["ntsm:50"], "abstain": false, "notes": "If any of you lack wisdom, let him ask of God"},
+    {"id": "ms07", "category": "phase4_ntsm", "min_phase": 4, "query": "1 Peter 3:19", "expected_units": ["ntsm:51", "jtc:36"], "abstain": false, "notes": "Preaching to the spirits in prison (cross-source JTC + NTSM)"},
+    {"id": "ms08", "category": "phase4_ntsm", "min_phase": 4, "query": "1 John 4:8", "expected_units": ["ntsm:52"], "abstain": false, "notes": "God is love (now in scope in Phase 4 full NT)"},
+    {"id": "ms09", "category": "phase4_ntsm", "min_phase": 4, "query": "Revelation 14:6", "expected_units": ["ntsm:55", "jtc:41"], "abstain": false, "notes": "Angel flying in midst of heaven with everlasting gospel"},
+    {"id": "ms10", "category": "phase4_ntsm", "min_phase": 4, "query": "Matthew 5:3", "exclude_sources": ["jtc"], "expected_units": ["ntsm:3"], "abstain": false, "notes": "Cross-source exclusion: exclude JTC -> returns NTSM Beatitudes"},
+    {"id": "ms11", "category": "phase4_ntsm", "min_phase": 4, "query": "Luke 15:11-32", "exclude_sources": ["jtc"], "expected_units": ["ntsm:18"], "abstain": false, "notes": "Cross-source exclusion: Prodigal Son in NTSM"}
   ]
 }

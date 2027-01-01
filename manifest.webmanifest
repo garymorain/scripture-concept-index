@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Jesus the Christ — Scripture & Concept Index",
-  "short_name": "JTC Index",
-  "description": "Find where James E. Talmage's Jesus the Christ discusses any Gospel, 3 Nephi 11–30, or Joseph Smith—Matthew verse, modern Bible quote, or gospel question.",
+  "name": "Scripture Concept Index",
+  "short_name": "Scripture Index",
+  "description": "Find where Jesus the Christ and the New Testament Student Manual discuss any New Testament, 3 Nephi 11–30, or Joseph Smith—Matthew verse, Bible quote, or gospel question.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

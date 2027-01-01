@@ -107,9 +107,10 @@ def parse_chapter_html(html: str, book: str, chapter: int) -> list[VerseRecord]:
 
 
 def parse_all_scriptures(html_dir: Path) -> list[VerseRecord]:
-    """Parse all 110 cached scripture chapters and return all 4,363 VerseRecords."""
+    """Parse all supported cached scripture chapters and return all VerseRecords."""
+    targets = iter_chapter_targets()
     records: list[VerseRecord] = []
-    for book, _vol_slug, book_slug, ch_num in iter_chapter_targets():
+    for book, _vol_slug, book_slug, ch_num in targets:
         html_path = html_dir / book_slug / f"chapter-{ch_num}.html"
         if not html_path.exists():
             raise FileNotFoundError(
@@ -155,7 +156,7 @@ def main() -> None:
 
     records = parse_all_scriptures(args.html_dir)
     write_scriptures_jsonl(records, args.out)
-    print(f"Wrote {args.out} ({len(records)} verses across 110 chapters)")
+    print(f"Wrote {args.out} ({len(records)} verses across {len(iter_chapter_targets())} chapters)")
 
 
 if __name__ == "__main__":

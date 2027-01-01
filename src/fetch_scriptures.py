@@ -1,9 +1,9 @@
-"""Fetch all 110 supported scripture chapters from churchofjesuschrist.org into data/raw/scriptures_html/.
+"""Fetch all 281 supported scripture chapters from churchofjesuschrist.org into data/raw/scriptures_html/.
 
 Covers:
-- Four KJV Gospels: Matthew (1-28), Mark (1-16), Luke (1-24), John (1-21)
-- Book of Mormon: 3 Nephi (11-30)
-- Pearl of Great Price: Joseph Smith—Matthew (1)
+- All 27 New Testament books (260 chapters, 7,957 KJV verses)
+- Book of Mormon: 3 Nephi (11-30, 529 verses)
+- Pearl of Great Price: Joseph Smith—Matthew (1, 55 verses)
 
 Caches raw HTML in gitignored data/raw/scriptures_html/ for offline parsing and local embedding only.
 """
@@ -17,26 +17,17 @@ from pathlib import Path
 
 import requests
 
-from ref_parser import SCRIPTURE_CHAPTER_VERSES
+from ref_parser import BOOK_URL_PARTS, SCRIPTURE_CHAPTER_VERSES
 
 BASE_URL = "https://www.churchofjesuschrist.org"
 DEFAULT_OUT_DIR = Path("data/raw/scriptures_html")
 USER_AGENT = (
-    "ScriptureConceptIndex/0.2 (personal study tool; polite rate-limited fetch)"
+    "ScriptureConceptIndex/0.4 (personal study tool; polite rate-limited fetch)"
 )
-
-BOOK_URL_PARTS: dict[str, tuple[str, str]] = {
-    "Matt": ("nt", "matt"),
-    "Mark": ("nt", "mark"),
-    "Luke": ("nt", "luke"),
-    "John": ("nt", "john"),
-    "3 Ne": ("bofm", "3-ne"),
-    "JS-M": ("pgp", "js-m"),
-}
 
 
 def iter_chapter_targets() -> list[tuple[str, str, str, int]]:
-    """Return list of (book_key, volume_slug, book_slug, chapter_num) for all 110 chapters."""
+    """Return list of (book_key, volume_slug, book_slug, chapter_num) for all 281 chapters."""
     targets: list[tuple[str, str, str, int]] = []
     for book, ch_map in SCRIPTURE_CHAPTER_VERSES.items():
         vol_slug, book_slug = BOOK_URL_PARTS[book]

@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jesus the Christ — Scripture &amp; Concept Index</title>
-  <meta name="description" content="Find where James E. Talmage's Jesus the Christ discusses any verse in the Gospels, 3 Nephi 11–30, or Joseph Smith—Matthew—or search by question or Bible quote—with direct links to Gospel Library.">
+  <title>Scripture Concept Index — Jesus the Christ &amp; NT Student Manual</title>
+  <meta name="description" content="Find where Jesus the Christ and the New Testament Student Manual discuss any verse in the New Testament, 3 Nephi 11–30, or Joseph Smith—Matthew—or search by question or Bible quote—with direct links to Gospel Library.">
   <link rel="canonical" href="https://jtc.garymorain.com/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jtc.garymorain.com/">
-  <meta property="og:title" content="Jesus the Christ — Scripture &amp; Concept Index">
-  <meta property="og:description" content="Look up Gospel, 3 Nephi 11–30, and Joseph Smith—Matthew verses—or search by question or quote—to jump straight to matching paragraphs in Jesus the Christ.">
+  <meta property="og:title" content="Scripture Concept Index — Jesus the Christ &amp; NT Student Manual">
+  <meta property="og:description" content="Look up New Testament, 3 Nephi 11–30, and Joseph Smith—Matthew verses—or search by question or quote—across Jesus the Christ and the New Testament Student Manual.">
   <meta property="og:image" content="https://jtc.garymorain.com/web/icons/icon-512.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./web/icons/icon-192.png">
@@ -33,6 +33,10 @@
       --notes-fg: #7b5313;
       --conceptual-bg: #f1eaf9;
       --conceptual-fg: #5b2d90;
+      --src-jtc-bg: #e8f0f8;
+      --src-jtc-fg: #1e4b7a;
+      --src-ntsm-bg: #e7f4f1;
+      --src-ntsm-fg: #155e57;
       --warn-bg: #fdf2ec;
       --warn-fg: #8c3d1b;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -57,6 +61,10 @@
         --notes-fg: #f0c373;
         --conceptual-bg: #2a203b;
         --conceptual-fg: #c9a7f7;
+        --src-jtc-bg: #1d2e42;
+        --src-jtc-fg: #8cc2f6;
+        --src-ntsm-bg: #153431;
+        --src-ntsm-fg: #7adbc9;
         --warn-bg: #382119;
         --warn-fg: #f3a683;
         --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
@@ -75,7 +83,7 @@
     }
 
     .wrap {
-      max-width: 780px;
+      max-width: 800px;
       margin: 0 auto;
       padding: 24px 16px 56px;
     }
@@ -105,9 +113,7 @@
       flex-shrink: 0;
     }
 
-    #installBtn {
-      display: none;
-    }
+    #installBtn { display: none; }
 
     .settings-panel {
       display: none;
@@ -119,9 +125,7 @@
       font-size: 0.86rem;
     }
 
-    .settings-panel.open {
-      display: block;
-    }
+    .settings-panel.open { display: block; }
 
     .settings-grid {
       display: grid;
@@ -176,7 +180,7 @@
       margin: 0;
       color: var(--muted);
       font-size: 0.94rem;
-      max-width: 60ch;
+      max-width: 62ch;
     }
 
     .search-card {
@@ -188,10 +192,7 @@
       margin-bottom: 16px;
     }
 
-    .input-row {
-      display: flex;
-      gap: 8px;
-    }
+    .input-row { display: flex; gap: 8px; }
 
     input[type="search"], textarea {
       width: 100%;
@@ -256,9 +257,7 @@
       font-weight: 400;
     }
 
-    .btn-link:hover {
-      color: var(--accent);
-    }
+    .btn-link:hover { color: var(--accent); }
 
     .picker-row {
       display: flex;
@@ -276,6 +275,20 @@
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
+    }
+
+    .source-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 11px;
+    }
+
+    .source-row-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-right: 2px;
     }
 
     .chips-label {
@@ -315,9 +328,7 @@
       margin-bottom: 16px;
     }
 
-    .guide-card.hidden {
-      display: none;
-    }
+    .guide-card.hidden { display: none; }
 
     .guide-header {
       display: flex;
@@ -374,6 +385,7 @@
 
     .filter-group {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
     }
 
@@ -409,9 +421,7 @@
       transition: border-color 0.12s ease;
     }
 
-    .result-card:hover {
-      border-color: var(--accent);
-    }
+    .result-card:hover { border-color: var(--accent); }
 
     .card-top {
       display: flex;
@@ -430,9 +440,7 @@
       text-decoration: none;
     }
 
-    .chapter-link:hover {
-      text-decoration: underline;
-    }
+    .chapter-link:hover { text-decoration: underline; }
 
     .badges {
       display: flex;
@@ -449,6 +457,8 @@
       letter-spacing: 0.01em;
     }
 
+    .badge-src-jtc { background: var(--src-jtc-bg); color: var(--src-jtc-fg); }
+    .badge-src-ntsm { background: var(--src-ntsm-bg); color: var(--src-ntsm-fg); }
     .badge-pinpoint { background: var(--pinpoint-bg); color: var(--pinpoint-fg); }
     .badge-range { background: var(--range-bg); color: var(--range-fg); }
     .badge-conceptual { background: var(--conceptual-bg); color: var(--conceptual-fg); }
@@ -456,7 +466,7 @@
     .badge-muted { background: var(--surface-alt); color: var(--muted); }
 
     .heading-line {
-      font-size: 0.88rem;
+      font-size: 0.92rem;
       font-weight: 600;
       color: var(--text);
       margin-bottom: 4px;
@@ -480,6 +490,7 @@
       align-items: center;
       gap: 10px;
       font-size: 0.82rem;
+      margin-top: 6px;
     }
 
     .open-link {
@@ -527,13 +538,8 @@
     }
 
     @media (max-width: 540px) {
-      header {
-        flex-direction: column;
-        gap: 10px;
-      }
-      .input-row {
-        flex-direction: column;
-      }
+      header { flex-direction: column; gap: 10px; }
+      .input-row { flex-direction: column; }
     }
   </style>
 </head>
@@ -541,9 +547,9 @@
   <div class="wrap">
     <header>
       <div>
-        <div class="eyebrow">Scripture &amp; Concept Index</div>
-        <h1>Jesus the Christ</h1>
-        <p class="subtitle">Find where James E. Talmage's classic book discusses any verse in the Gospels, 3 Nephi 11–30, or Joseph Smith—Matthew—or search by question or Bible quote.</p>
+        <div class="eyebrow">Gospel Library Companion</div>
+        <h1>Scripture Concept Index</h1>
+        <p class="subtitle">Find where <em>Jesus the Christ</em> and the <em>New Testament Student Manual</em> discuss any New Testament, 3 Nephi 11–30, or Joseph Smith—Matthew verse—or search by question or Bible quote.</p>
       </div>
       <div class="header-actions">
         <button type="button" id="guideToggleBtn" class="btn-ghost" aria-expanded="true" aria-controls="guideCard">How to Use</button>
@@ -556,7 +562,7 @@
         <input
           id="queryInput"
           type="search"
-          placeholder="Enter a verse (e.g. Mark 9:5), Bible quote, or question…"
+          placeholder="Enter a verse (e.g. Matt 5:3, Acts 2:38, Rom 8:28), Bible quote, or question…"
           autocomplete="off"
           spellcheck="false"
         >
@@ -565,24 +571,59 @@
 
       <div class="picker-row">
         <select id="bookSelect" aria-label="Scripture book">
-          <option value="Matt">Matthew</option>
-          <option value="Mark">Mark</option>
-          <option value="Luke">Luke</option>
-          <option value="John">John</option>
-          <option value="3 Ne">3 Nephi (11–30)</option>
-          <option value="JS-M">Joseph Smith—Matthew</option>
+          <optgroup label="Gospels">
+            <option value="Matt">Matthew</option>
+            <option value="Mark">Mark</option>
+            <option value="Luke">Luke</option>
+            <option value="John">John</option>
+          </optgroup>
+          <optgroup label="Acts &amp; Epistles">
+            <option value="Acts">Acts</option>
+            <option value="Rom">Romans</option>
+            <option value="1 Cor">1 Corinthians</option>
+            <option value="2 Cor">2 Corinthians</option>
+            <option value="Gal">Galatians</option>
+            <option value="Eph">Ephesians</option>
+            <option value="Philip">Philippians</option>
+            <option value="Col">Colossians</option>
+            <option value="1 Thes">1 Thessalonians</option>
+            <option value="2 Thes">2 Thessalonians</option>
+            <option value="1 Tim">1 Timothy</option>
+            <option value="2 Tim">2 Timothy</option>
+            <option value="Titus">Titus</option>
+            <option value="Philem">Philemon</option>
+            <option value="Heb">Hebrews</option>
+            <option value="James">James</option>
+            <option value="1 Pet">1 Peter</option>
+            <option value="2 Pet">2 Peter</option>
+            <option value="1 Jn">1 John</option>
+            <option value="2 Jn">2 John</option>
+            <option value="3 Jn">3 John</option>
+            <option value="Jude">Jude</option>
+            <option value="Rev">Revelation</option>
+          </optgroup>
+          <optgroup label="Restoration Parallels">
+            <option value="3 Ne">3 Nephi (11–30)</option>
+            <option value="JS-M">Joseph Smith—Matthew</option>
+          </optgroup>
         </select>
         <select id="chapterSelect" aria-label="Chapter"></select>
         <select id="verseSelect" aria-label="Verse"></select>
         <button type="button" id="pickerGo" class="btn-ghost">Go</button>
       </div>
 
+      <div id="sourceChipRow" class="source-row" role="group" aria-label="Source filter">
+        <span class="source-row-label">Sources:</span>
+        <button type="button" class="filter-btn active" data-source-filter="all" aria-pressed="true">All Sources</button>
+      </div>
+
       <div class="chips-label">Try an example:</div>
       <div class="chips" aria-label="Example queries">
         <button type="button" class="chip" data-q="Matt 5:3-12">Matt 5:3–12</button>
+        <button type="button" class="chip" data-q="Acts 2:38">Acts 2:38</button>
+        <button type="button" class="chip" data-q="Romans 8:28">Rom 8:28</button>
+        <button type="button" class="chip" data-q="1 Pet 3:19">1 Pet 3:19</button>
         <button type="button" class="chip" data-q="3 Nephi 12:1">3 Ne 12:1</button>
-        <button type="button" class="chip" data-q="Mark 9:5">Mark 9:5</button>
-        <button type="button" class="chip" data-q="Matt 27:12">Matt 27:12</button>
         <button type="button" class="chip" data-q="JS-M 1:27">JS—M 1:27</button>
         <button type="button" class="chip" data-q="Why did Jesus speak in parables to the crowds?">Why parables?</button>
         <button type="button" class="chip" data-q="Do not let your hearts be troubled. You believe in God; believe also in me.">NIV John 14:1</button>
@@ -596,20 +637,20 @@
       </div>
       <div class="guide-grid">
         <div class="guide-item">
-          <h3>1. Look up a verse or chapter</h3>
-          <p>Type any reference (like <code>Matt 5:3-12</code>, <code>3 Ne 11:14</code>, or <code>JS-M 1:27</code>) or pick one from the dropdowns. Finds both direct citations and conceptual discussions—even offline.</p>
+          <h3>1. Look up any New Testament verse</h3>
+          <p>Type any reference (like <code>Matt 5:3-12</code>, <code>Acts 2:38</code>, <code>Rom 8:28</code>, <code>3 Ne 11:14</code>, or <code>JS-M 1:27</code>) or use the dropdowns. Searches both <em>Jesus the Christ</em> and the <em>New Testament Student Manual</em>—100% offline.</p>
         </div>
         <div class="guide-item">
-          <h3>2. Ask a question or paste a quote</h3>
-          <p>Search in plain English (such as <em>“Why did Jesus speak in parables?”</em>) or paste wording from another translation (NIV, ESV) to find the matching chapters by meaning.</p>
+          <h3>2. Filter by study source</h3>
+          <p>Use the source chips to view all sources together or focus on a single book/manual. Modern manuals link directly to official Gospel Library headings without redistributing copyrighted text.</p>
         </div>
         <div class="guide-item">
-          <h3>3. Jump straight to Gospel Library</h3>
+          <h3>3. Ask a question or paste a quote</h3>
+          <p>Search in plain English (such as <em>“Why did Jesus speak in parables?”</em>) or paste NIV/ESV wording to find matching passages by meaning.</p>
+        </div>
+        <div class="guide-item">
+          <h3>4. Jump straight to Gospel Library</h3>
           <p>Click any result to open the exact paragraph(s) highlighted on <code>churchofjesuschrist.org</code> (or directly inside the Gospel Library app on Android).</p>
-        </div>
-        <div class="guide-item">
-          <h3>4. Save to your home screen</h3>
-          <p>Install this page as an app on your phone for instant offline verse lookups. On Android, you can also share a verse directly from Gospel Library to this tool.</p>
         </div>
       </div>
     </section>
@@ -626,8 +667,8 @@
         </div>
         <div class="filter-group" role="group" aria-label="Section filter">
           <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All sections</button>
-          <button type="button" class="filter-btn" data-filter="body" aria-pressed="false">Body</button>
-          <button type="button" class="filter-btn" data-filter="notes" aria-pressed="false">Notes</button>
+          <button type="button" class="filter-btn" data-filter="primary" aria-pressed="false">Main text</button>
+          <button type="button" class="filter-btn" data-filter="secondary" aria-pressed="false">Notes / Helps</button>
         </div>
       </div>
     </div>
@@ -660,18 +701,40 @@
   </div>
 
   <script>
-    const GOSPEL_VERSE_COUNTS = {
+    const NT_VERSE_COUNTS = {
       Matt: [25,23,17,25,48,34,29,34,38,42,30,50,58,36,39,28,27,35,30,34,46,46,39,51,46,75,66,20],
       Mark: [45,28,35,41,43,56,37,38,50,52,33,44,37,72,47,20],
       Luke: [80,52,38,44,39,49,50,56,62,42,54,59,35,35,32,31,37,43,48,47,38,71,56,53],
-      John: [51,25,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25]
+      John: [51,25,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25],
+      Acts: [26,47,26,37,42,15,60,40,43,48,30,25,52,28,41,40,34,28,41,38,40,30,35,27,27,32,44,31],
+      Rom: [32,29,31,25,21,23,25,39,33,21,36,21,14,23,33,27],
+      "1 Cor": [31,16,23,21,13,20,40,13,27,33,34,31,13,40,58,24],
+      "2 Cor": [24,17,18,18,21,18,16,24,15,18,33,21,14],
+      Gal: [24,21,29,31,26,18],
+      Eph: [23,22,21,32,33,24],
+      Philip: [30,30,21,23],
+      Col: [29,23,25,18],
+      "1 Thes": [10,20,13,18,28],
+      "2 Thes": [12,17,18],
+      "1 Tim": [20,15,16,16,25,21],
+      "2 Tim": [18,26,17,22],
+      Titus: [16,15,15],
+      Philem: [25],
+      Heb: [14,18,19,16,14,20,28,13,28,39,40,29,25],
+      James: [27,26,18,17,20],
+      "1 Pet": [25,25,22,19,14],
+      "2 Pet": [21,22,18],
+      "1 Jn": [10,29,24,21,21],
+      "2 Jn": [13],
+      "3 Jn": [14],
+      Jude: [25],
+      Rev: [20,29,22,11,14,17,17,13,21,11,19,17,18,20,8,21,18,24,21,15,27,21]
     };
 
     const SCRIPTURE_CHAPTER_VERSES = {
-      Matt: Object.fromEntries(GOSPEL_VERSE_COUNTS.Matt.map((c, i) => [i + 1, c])),
-      Mark: Object.fromEntries(GOSPEL_VERSE_COUNTS.Mark.map((c, i) => [i + 1, c])),
-      Luke: Object.fromEntries(GOSPEL_VERSE_COUNTS.Luke.map((c, i) => [i + 1, c])),
-      John: Object.fromEntries(GOSPEL_VERSE_COUNTS.John.map((c, i) => [i + 1, c])),
+      ...Object.fromEntries(
+        Object.entries(NT_VERSE_COUNTS).map(([b, arr]) => [b, Object.fromEntries(arr.map((c, i) => [i + 1, c]))])
+      ),
       "3 Ne": {
         11: 41, 12: 48, 13: 34, 14: 27, 15: 24,
         16: 20, 17: 25, 18: 39, 19: 36, 20: 46,
@@ -680,6 +743,19 @@
       },
       "JS-M": { 1: 55 }
     };
+
+    const SINGLE_CHAPTER_BOOKS = new Set(["Philem", "2 Jn", "3 Jn", "Jude", "JS-M"]);
+
+    function numAliases(ords, names, canonical) {
+      const out = {};
+      for (const o of ords) {
+        for (const n of names) {
+          out[`${o} ${n}`] = canonical;
+          if (/^\d+$/.test(o)) out[`${o}${n}`] = canonical;
+        }
+      }
+      return out;
+    }
 
     const BOOK_ALIASES = {
       "matthew": "Matt", "matt": "Matt", "mat": "Matt", "mt": "Matt",
@@ -690,24 +766,53 @@
       "st luke": "Luke", "st. luke": "Luke",
       "john": "John", "jhn": "John", "jn": "John",
       "st john": "John", "st. john": "John",
-      "3 nephi": "3 Ne", "3 ne": "3 Ne", "3ne": "3 Ne",
-      "3rd nephi": "3 Ne", "3rd ne": "3 Ne",
-      "iii nephi": "3 Ne", "iii ne": "3 Ne",
-      "third nephi": "3 Ne", "third ne": "3 Ne",
+      "acts": "Acts", "act": "Acts", "acts of the apostles": "Acts",
+      "romans": "Rom", "rom": "Rom", "ro": "Rom", "rm": "Rom",
+      ...numAliases(["1", "1st", "i", "first"], ["corinthians", "cor", "co"], "1 Cor"),
+      ...numAliases(["2", "2nd", "ii", "second"], ["corinthians", "cor", "co"], "2 Cor"),
+      "galatians": "Gal", "gal": "Gal", "ga": "Gal",
+      "ephesians": "Eph", "eph": "Eph", "ephes": "Eph",
+      "philippians": "Philip", "philip": "Philip", "phil": "Philip", "php": "Philip",
+      "colossians": "Col", "col": "Col",
+      ...numAliases(["1", "1st", "i", "first"], ["thessalonians", "thess", "thes", "th"], "1 Thes"),
+      ...numAliases(["2", "2nd", "ii", "second"], ["thessalonians", "thess", "thes", "th"], "2 Thes"),
+      ...numAliases(["1", "1st", "i", "first"], ["timothy", "tim", "ti"], "1 Tim"),
+      ...numAliases(["2", "2nd", "ii", "second"], ["timothy", "tim", "ti"], "2 Tim"),
+      "titus": "Titus", "tit": "Titus",
+      "philemon": "Philem", "philem": "Philem", "phlm": "Philem", "phm": "Philem",
+      "hebrews": "Heb", "heb": "Heb",
+      "james": "James", "jas": "James", "jm": "James",
+      ...numAliases(["1", "1st", "i", "first"], ["peter", "pet", "pe", "pt"], "1 Pet"),
+      ...numAliases(["2", "2nd", "ii", "second"], ["peter", "pet", "pe", "pt"], "2 Pet"),
+      ...numAliases(["1", "1st", "i", "first"], ["john", "jn", "jhn"], "1 Jn"),
+      ...numAliases(["2", "2nd", "ii", "second"], ["john", "jn", "jhn"], "2 Jn"),
+      ...numAliases(["3", "3rd", "iii", "third"], ["john", "jn", "jhn"], "3 Jn"),
+      "jude": "Jude", "jud": "Jude",
+      "revelation": "Rev", "revelations": "Rev", "rev": "Rev", "re": "Rev",
+      ...numAliases(["3", "3rd", "iii", "third"], ["nephi", "ne"], "3 Ne"),
       "joseph smith matthew": "JS-M", "joseph smith matt": "JS-M",
       "js m": "JS-M", "j s m": "JS-M", "jsm": "JS-M",
       "js matt": "JS-M", "js matthew": "JS-M"
     };
 
     const URL_SLUG_TO_BOOK = {
-      "nt/matt": "Matt",
-      "nt/mark": "Mark",
-      "nt/luke": "Luke",
-      "nt/john": "John",
-      "bofm/3-ne": "3 Ne",
-      "pgp/js-m": "JS-M"
+      "nt/matt": "Matt", "nt/mark": "Mark", "nt/luke": "Luke", "nt/john": "John",
+      "nt/acts": "Acts", "nt/rom": "Rom", "nt/1-cor": "1 Cor", "nt/2-cor": "2 Cor",
+      "nt/gal": "Gal", "nt/eph": "Eph", "nt/philip": "Philip", "nt/col": "Col",
+      "nt/1-thes": "1 Thes", "nt/2-thes": "2 Thes", "nt/1-tim": "1 Tim", "nt/2-tim": "2 Tim",
+      "nt/titus": "Titus", "nt/philem": "Philem", "nt/heb": "Heb", "nt/james": "James",
+      "nt/1-pet": "1 Pet", "nt/2-pet": "2 Pet", "nt/1-jn": "1 Jn", "nt/2-jn": "2 Jn",
+      "nt/3-jn": "3 Jn", "nt/jude": "Jude", "nt/rev": "Rev",
+      "bofm/3-ne": "3 Ne", "pgp/js-m": "JS-M"
     };
-    const ORIGIN_LABELS = { inline: "Inline", footnote: "Footnote", heading_note: "Section heading" };
+
+    const ORIGIN_LABELS = {
+      inline: "Inline",
+      heading_scope: "Commentary heading",
+      footnote: "Footnote",
+      heading_note: "Section heading",
+      unit_scope: "Chapter overview"
+    };
 
     const DEFAULT_SEMANTIC_API_URL = (
       window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
@@ -717,8 +822,6 @@
 
     function toGospelLibraryHref(httpsUrl) {
       if (!IS_ANDROID || !httpsUrl.startsWith("https://")) return httpsUrl;
-      // Strip #fragment before #Intent so Android Intent.parseUri() doesn't see a double '#',
-      // while preserving ?lang=eng&id=pN (used by org.lds.ldssa) and full fallback URL.
       const noScheme = httpsUrl.slice("https://".length);
       const withoutHash = noScheme.split("#")[0];
       const fallback = encodeURIComponent(httpsUrl);
@@ -727,10 +830,47 @@
 
     let INDEX = null;
     let LAST_RESPONSE = null;
-    let ACTIVE_FILTER = "all";
-    let ACTIVE_MATCH_FILTER = "all";
+    let LAST_QUERY = "";
+    let ACTIVE_SOURCE_FILTER = "all"; // "all" or a source_id like "jtc" / "ntsm"
+    let EXCLUDED_SOURCES = [];        // optional ?exclude=jtc URL param
+    let ACTIVE_FILTER = "all";        // "all" | "primary" | "secondary"
+    let ACTIVE_MATCH_FILTER = "all";  // "all" | "exact" | "conceptual"
     let SYNC_PICKER = null;
     let ACTIVE_REQUEST_ID = 0;
+
+    function normalizeIndexData(raw) {
+      if (raw.sources && raw.units) {
+        return { ...raw, _isV4: true };
+      }
+      // Graceful fallback for legacy v1/v2 jtc_index.json
+      const baseUrl = raw.meta.base_url;
+      const units = {};
+      for (const [ch, info] of Object.entries(raw.chapters || {})) {
+        units[ch] = { slug: info.slug, title: info.title, label: `Chapter ${ch}`, order: parseInt(ch, 10) || 0 };
+      }
+      const paragraphs = {};
+      for (const [pid, p] of Object.entries(raw.paragraphs || {})) {
+        paragraphs[pid] = { src: "jtc", unit: String(p.ch), p: p.p, section: p.section, heading: p.heading, snippet: p.snippet };
+      }
+      return {
+        ...raw,
+        _isV4: false,
+        sources: {
+          jtc: {
+            id: "jtc", title: "Jesus the Christ", short_title: "Jesus the Christ", abbrev: "JTC",
+            base_url: baseUrl, public_domain: true, redistributable_text: true, unit_label: "Chapter",
+            primary_sections: ["body"], sections: { body: "Body", notes: "Notes to Chapter" }
+          }
+        },
+        units: { jtc: units },
+        paragraphs
+      };
+    }
+
+    function primarySectionsFor(srcId) {
+      const cfg = INDEX?.sources?.[srcId];
+      return new Set((cfg && cfg.primary_sections) || ["body", "commentary", "intro"]);
+    }
 
     function setGuideVisible(visible) {
       const card = document.getElementById("guideCard");
@@ -781,7 +921,8 @@
     }
 
     function parseUrlCitations(text) {
-      const re = /(?:https?:\/\/(?:www\.)?churchofjesuschrist\.org)?\/study\/scriptures\/(nt\/(?:matt|mark|luke|john)|bofm\/3-ne|pgp\/js-m)\/(\d+)(?:\?[^\s"'<>)]*)?(?:#[^\s"'<>)]*)?/gi;
+      const slugAlt = Object.keys(URL_SLUG_TO_BOOK).map(k => k.replace(/\//g, "\\/")).join("|");
+      const re = new RegExp(`(?:https?:\\/\\/(?:www\\.)?churchofjesuschrist\\.org)?\\/study\\/scriptures\\/(${slugAlt})\\/(\\d+)(?:\\?[^\\s"'<>)]*)?(?:#[^\\s"'<>)]*)?`, "gi");
       const verses = [];
       const chapters = [];
       let m;
@@ -826,10 +967,13 @@
 
       const dash = "[\\-\\u2010\\u2011\\u2012\\u2013\\u2014\\u2212]";
       const jsmBookPat = `(?:Joseph\\s+Smith(?:\\s*${dash}+\\s*|\\s+)(?:Matthew|Matt\\.?)|J\\.?S\\.?(?:\\s*${dash}+\\s*|\\s+)(?:Matthew|Matt\\.?|M\\.?)|JSM\\.?)`;
-      const bookPat = `(?:${jsmBookPat}|(?:3|3rd|III|Third)\\s+(?:Nephi|Ne\\.?)|3Ne\\.?|(?:St\\.?\\s+)?(?:Matthew|Matt\\.?|Mat\\.?|Mt\\.?|Mark|Mrk\\.?|Mk\\.?|Luke|Luk\\.?|Lk\\.?|John|Jhn\\.?|Jn\\.?))`;
-      const specUnit = `\\d+(?:\\s*:\\s*\\d+(?:\\s*${dash}\\s*(?:\\d+\\s*:\\s*)?\\d+)?(?:\\s*,\\s*(?:\\d+\\s*:\\s*)?\\d+(?:\\s*${dash}\\s*(?:\\d+\\s*:\\s*)?\\d+)?)*|\\s*${dash}\\s*\\d+)?`;
+      const ord12 = `(?:1|2|1st|2nd|I|II|First|Second)`;
+      const ord123 = `(?:1|2|3|1st|2nd|3rd|I|II|III|First|Second|Third)`;
+      const bookPat = `(?:${jsmBookPat}|(?:3|3rd|III|Third)\\s+(?:Nephi|Ne\\.?)|3Ne\\.?|${ord123}\\s+(?:John|Jhn\\.?|Jn\\.?)|[123](?:John|Jhn\\.?|Jn\\.?)|${ord12}\\s+(?:Corinthians|Cor\\.?)|[12]Cor\\.?|${ord12}\\s+(?:Thessalonians|Thess\\.?|Thes\\.?)|[12](?:Thess\\.?|Thes\\.?)|${ord12}\\s+(?:Timothy|Tim\\.?)|[12]Tim\\.?|${ord12}\\s+(?:Peter|Pet\\.?)|[12]Pet\\.?|(?:St\\.?\\s+)?(?:Matthew|Matt\\.?|Mat\\.?|Mt\\.?|Mark|Mrk\\.?|Mk\\.?|Luke|Luk\\.?|Lk\\.?|John|Jhn\\.?|Jn\\.?)|Acts(?:\\s+of\\s+the\\s+Apostles)?|Romans|Rom\\.?|Galatians|Gal\\.?|Ephesians|Ephes\\.?|Eph\\.?|Philemon|Philem\\.?|Phlm\\.?|Phm\\.?|Philippians|Philip\\.?|Phil\\.?|Php\\.?|Colossians|Col\\.?|Titus|Tit\\.?|Hebrews|Heb\\.?|James|Jas\\.?|Jude|Revelations?|Rev\\.?)`;
+      const nextNumBookLA = `(?!\\s+(?:John|Jhn\\.?|Jn\\.?|Corinthians|Cor\\.?|Thessalonians|Thess\\.?|Thes\\.?|Timothy|Tim\\.?|Peter|Pet\\.?|Nephi|Ne\\.?)\\b)`;
+      const specUnit = `\\d+(?:\\s*:\\s*\\d+(?:\\s*${dash}\\s*(?:\\d+\\s*:\\s*)?\\d+)?(?:\\s*,\\s*(?:(?:\\d+\\s*:\\s*)?\\d+\\s*${dash}\\s*(?:\\d+\\s*:\\s*)?\\d+|\\d+\\s*:\\s*\\d+|\\d+${nextNumBookLA}))*|\\s*${dash}\\s*\\d+|${nextNumBookLA})`;
       const citeRe = new RegExp(`(?<![A-Za-z0-9])(${bookPat})\\s+(${specUnit}(?:\\s*;\\s*${specUnit})*)`, "gi");
-      const epistleRe = /(?:^|[^A-Za-z0-9])(?:[123]|1st|2nd|3rd|I{1,3}|First|Second|Third)\s+$/i;
+      const ordRe = /(?:^|[^A-Za-z0-9])(?:[1234]|1st|2nd|3rd|4th|I{1,3}|IV|First|Second|Third|Fourth)\s+$/i;
       const jsmRe = new RegExp(`(?:Joseph\\s+Smith|JS)\\s*${dash}+\\s*$`, "i");
 
       let m;
@@ -843,7 +987,7 @@
         const book = BOOK_ALIASES[bookRaw];
         if (!book) continue;
         const prefix = fromUrl.stripped.slice(Math.max(0, m.index - 20), m.index);
-        if (book === "John" && epistleRe.test(prefix)) continue;
+        if (book === "John" && ordRe.test(prefix)) continue;
         if (book === "Matt" && jsmRe.test(prefix)) continue;
 
         for (const segRaw of m[2].split(";")) {
@@ -874,6 +1018,16 @@
                 if (+mm[1] >= 1 && +mm[1] <= (maxVerse(book, curCh) || 0)) verses.push(`${book} ${curCh}:${+mm[1]}`);
               }
             }
+          } else if (SINGLE_CHAPTER_BOOKS.has(book)) {
+            let mm;
+            if ((mm = new RegExp(`^(\\d+)\\s*${dash}\\s*(\\d+)$`).exec(seg))) {
+              const v1 = +mm[1], v2 = +mm[2];
+              if (v2 > 1 && v1 >= 1 && v2 <= (maxVerse(book, 1) || 0)) verses.push(...expandRange(book, 1, v1, 1, v2));
+            } else if (/^\d+$/.test(seg)) {
+              const n = +seg;
+              if (n === 1) chapters.push(`${book} 1`);
+              else if (n > 1 && n <= (maxVerse(book, 1) || 0)) verses.push(`${book} 1:${n}`);
+            }
           } else {
             let mm;
             if ((mm = new RegExp(`^(\\d+)\\s*${dash}\\s*(\\d+)$`).exec(seg))) {
@@ -888,13 +1042,16 @@
         }
       }
 
-      // Allow bare "Joseph Smith -- Matthew" / "JS-M" (single-chapter book)
       if (!verses.length && !chapters.length) {
-        const bareJsmRe = new RegExp(`(?<![A-Za-z0-9])(${jsmBookPat})(?![A-Za-z0-9])`, "i");
-        const mj = bareJsmRe.exec(fromUrl.stripped);
+        const bareRe = new RegExp(`(?<![A-Za-z0-9])(${jsmBookPat}|Philemon|Philem\\.?|Jude|(?:2|2nd|II|Second|3|3rd|III|Third)\\s+(?:John|Jhn\\.?|Jn\\.?))(?![A-Za-z0-9])`, "i");
+        const mj = bareRe.exec(fromUrl.stripped);
         if (mj) {
           const trailing = fromUrl.stripped.slice(mj.index + mj[0].length).trimStart();
-          if (!/^\d+/.test(trailing)) chapters.push("JS-M 1");
+          if (!/^\d+/.test(trailing)) {
+            const key = mj[1].replace(new RegExp(`\\s*${dash}+\\s*`, "g"), " ").replace(/\./g, "").replace(/\s+/g, " ").trim().toLowerCase();
+            const b = BOOK_ALIASES[key];
+            if (b && SINGLE_CHAPTER_BOOKS.has(b)) chapters.push(`${b} 1`);
+          }
         }
       }
 
@@ -909,38 +1066,43 @@
       if (!parsed.verses.length && !parsed.chapters.length) {
         return {
           abstained: true,
-          reason: "No supported scripture reference (Matthew, Mark, Luke, John, 3 Nephi 11–30, or Joseph Smith—Matthew) was found in that query.",
+          reason: "No supported scripture reference (New Testament, 3 Nephi 11–30, or Joseph Smith—Matthew) was found in that query.",
           keys: [],
           results: []
         };
       }
 
       const agg = new Map();
+      const sourceOrder = Object.fromEntries(Object.keys(INDEX.sources).map((s, i) => [s, i]));
+
       function hitTier(hit, isChFallback) {
         if (isChFallback) return 2;
         return hit.match_type === "conceptual" ? 1 : 0;
       }
 
-      function hybridRankScore(hit, section) {
-        if (typeof hit.score !== "number") return null;
-        const isBody = section === "body";
+      function hybridRankScore(hit, section, srcId) {
+        const isPrimary = primarySectionsFor(srcId).has(section);
         if (hit.match_type === "conceptual") {
-          return hit.score + (isBody ? 0.0 : -0.02);
+          if (typeof hit.score !== "number") return null;
+          return hit.score + (isPrimary ? 0.0 : -0.02);
         }
+        const base = typeof hit.score === "number" ? hit.score : 0.72;
         const span = hit.span || 999;
         let bonus;
-        if (span <= 1) bonus = isBody ? 0.10 : 0.04;
-        else if (span <= 5) bonus = isBody ? 0.07 : 0.02;
-        else if (span <= 15) bonus = isBody ? 0.04 : 0.00;
-        else bonus = isBody ? 0.02 : -0.01;
-        return hit.score + bonus;
+        if (span <= 1) bonus = isPrimary ? 0.10 : 0.04;
+        else if (span <= 5) bonus = isPrimary ? 0.07 : 0.02;
+        else if (span <= 15) bonus = isPrimary ? 0.04 : 0.00;
+        else bonus = isPrimary ? 0.02 : -0.01;
+        return base + bonus;
       }
 
       function addHit(pid, hit, key, isChFallback) {
+        const p = INDEX.paragraphs[pid];
+        if (!p) return;
         const tier = hitTier(hit, isChFallback);
         const score = typeof hit.score === "number" ? hit.score : 0;
-        const pSec = INDEX.paragraphs[pid].section;
-        const hScore = (!isChFallback && typeof hit.score === "number") ? hybridRankScore(hit, pSec) : null;
+        const hasSignal = !isChFallback && (typeof hit.score === "number" || hit.match_type === "exact");
+        const hScore = hasSignal ? hybridRankScore(hit, p.section, p.src) : null;
         const cur = agg.get(pid);
         if (!cur) {
           agg.set(pid, { hit, tier, keys: [key], isChFallback, maxScore: score, maxHybrid: hScore });
@@ -982,14 +1144,14 @@
       if (!agg.size) {
         return {
           abstained: true,
-          reason: `No direct citations or high-confidence conceptual matches were found in Jesus the Christ for ${allKeys.slice(0, 3).join(", ")}.`,
+          reason: `No direct citations or high-confidence conceptual matches were found for ${allKeys.slice(0, 3).join(", ")}.`,
           keys: allKeys,
           results: []
         };
       }
 
       const multiQuery = parsed.verses.length > 1 || parsed.chapters.length > 0;
-      const originRank = { inline: 0, footnote: 1, heading_note: 2 };
+      const originRank = { inline: 0, heading_scope: 1, footnote: 2, heading_note: 3, unit_scope: 4 };
       const specTier = s => s <= 1 ? 0 : (s <= 5 ? 1 : (s <= 15 ? 2 : 3));
       const useHybridRerank = [...agg.values()].some(
         info => !info.isChFallback && info.maxHybrid !== null && info.tier === 0
@@ -997,8 +1159,11 @@
 
       function sortTuple(pid, info) {
         const p = INDEX.paragraphs[pid];
-        const secRank = p.section === "body" ? 0 : 1;
-        const pNum = parseInt(p.p.slice(1), 10) || 0;
+        const unitInfo = INDEX.units[p.src][p.unit];
+        const uOrd = unitInfo.order || 0;
+        const sOrd = sourceOrder[p.src] ?? 99;
+        const secRank = primarySectionsFor(p.src).has(p.section) ? 0 : 1;
+        const pNumVal = parseInt(p.p.slice(1), 10) || 0;
         if (useHybridRerank && !info.isChFallback && info.maxHybrid !== null) {
           const bonus = multiQuery ? 0.025 * Math.log1p(info.keys.length - 1) : 0;
           return [
@@ -1007,14 +1172,14 @@
             info.hit.match_type === "conceptual" ? 1 : 0,
             multiQuery ? -info.keys.length : 0,
             secRank,
-            0,
-            p.ch,
-            pNum
+            sOrd,
+            uOrd,
+            pNumVal
           ];
         }
         if (info.tier === 1) {
           const bonus = multiQuery ? 0.025 * Math.log1p(info.keys.length - 1) : 0;
-          return [1, -Math.round((info.maxScore + bonus) * 10000) / 10000, multiQuery ? -info.keys.length : 0, secRank, 0, 0, p.ch, pNum];
+          return [1, -Math.round((info.maxScore + bonus) * 10000) / 10000, multiQuery ? -info.keys.length : 0, secRank, sOrd, 0, uOrd, pNumVal];
         }
         const span = info.hit.span || 999;
         return [
@@ -1024,8 +1189,9 @@
           secRank,
           span,
           originRank[info.hit.origin] ?? 9,
-          p.ch,
-          pNum
+          sOrd,
+          uOrd,
+          pNumVal
         ];
       }
 
@@ -1040,17 +1206,23 @@
 
       const results = sorted.map(([pid, info]) => {
         const p = INDEX.paragraphs[pid];
-        const ch = INDEX.chapters[String(p.ch)];
+        const src = INDEX.sources[p.src];
+        const unit = INDEX.units[p.src][p.unit];
         const mType = info.hit.match_type || "exact";
         return {
           pid,
-          ch: p.ch,
-          chTitle: ch.title,
+          src: p.src,
+          sourceTitle: src.short_title || src.title,
+          sourceAbbrev: src.abbrev || p.src.toUpperCase(),
+          unit: p.unit,
+          unitLabel: unit.label || `Chapter ${p.unit}`,
+          ch: unit.order || parseInt(p.unit, 10) || 0,
+          chTitle: unit.title,
           p: p.p,
           section: p.section,
           heading: p.heading || "",
-          snippet: p.snippet,
-          url: `${INDEX.meta.base_url}/${ch.slug}?lang=eng&id=${p.p}#${p.p}`,
+          snippet: src.redistributable_text ? (p.snippet || "") : "",
+          url: `${src.base_url}/${unit.slug}?lang=eng&id=${p.p}#${p.p}`,
           matchType: mType,
           cite: info.hit.cite || "",
           origin: info.hit.origin || (mType === "conceptual" ? "semantic" : ""),
@@ -1100,19 +1272,22 @@
 
     function mergeAdjacentBodyResults(results, maxGap = 3, maxSpan = 10, maxListedSegments = 3) {
       if (results.length <= 1) return results;
-      const bodyByCh = new Map();
+      const byGroup = new Map();
       const finalRanked = [];
 
       results.forEach((r, idx) => {
-        if (r.section === "body" && pNum(r.p) > 0) {
-          if (!bodyByCh.has(r.ch)) bodyByCh.set(r.ch, []);
-          bodyByCh.get(r.ch).push({ idx, r });
+        const srcId = r.src || "jtc";
+        const unitId = String(r.unit ?? r.ch);
+        if (primarySectionsFor(srcId).has(r.section) && pNum(r.p) > 0) {
+          const gKey = `${srcId}:${unitId}`;
+          if (!byGroup.has(gKey)) byGroup.set(gKey, []);
+          byGroup.get(gKey).push({ idx, r });
         } else {
           finalRanked.push({ idx, r });
         }
       });
 
-      for (const [chNum, items] of bodyByCh.entries()) {
+      for (const items of byGroup.values()) {
         items.sort((a, b) => pNum(a.r.p) - pNum(b.r.p));
         const clusters = [];
         for (const item of items) {
@@ -1142,7 +1317,11 @@
           const best = bestEntry.r;
           const pNums = run.map(x => pNum(x.r.p));
           const { display, urlSpec, anchorPid } = formatParagraphCluster(pNums, maxListedSegments);
-          const chMeta = INDEX.chapters[String(chNum)];
+          const srcInfo = INDEX?.sources?.[best.src];
+          const unitInfo = INDEX?.units?.[best.src]?.[String(best.unit ?? best.ch)];
+          const mergedUrl = (srcInfo && unitInfo)
+            ? `${srcInfo.base_url}/${unitInfo.slug}?lang=eng&id=${urlSpec}#${anchorPid}`
+            : best.url;
           const heading = best.heading || (run.find(x => x.r.heading)?.r.heading || "");
 
           const exactItems = run.map(x => x.r).filter(r => r.matchType === "exact");
@@ -1165,7 +1344,7 @@
               ...best,
               pRange: display,
               heading,
-              url: `${INDEX.meta.base_url}/${chMeta.slug}?lang=eng&id=${urlSpec}#${anchorPid}`,
+              url: mergedUrl,
               cite: citations.length ? citations.join("; ") : best.cite,
               origin: primaryExact ? primaryExact.origin : best.origin,
               span: primaryExact ? primaryExact.span : best.span,
@@ -1181,6 +1360,36 @@
       return finalRanked.map(x => x.r);
     }
 
+    function renderSourceChips() {
+      const row = document.getElementById("sourceChipRow");
+      if (!INDEX || !INDEX.sources) return;
+      const entries = Object.values(INDEX.sources);
+      if (entries.length <= 1) {
+        row.style.display = "none";
+        return;
+      }
+      row.style.display = "flex";
+      row.innerHTML = `<span class="source-row-label">Sources:</span>` +
+        `<button type="button" class="filter-btn ${ACTIVE_SOURCE_FILTER === "all" ? "active" : ""}" data-source-filter="all" aria-pressed="${ACTIVE_SOURCE_FILTER === "all"}">All Sources</button>` +
+        entries.map(s => {
+          const active = ACTIVE_SOURCE_FILTER === s.id;
+          return `<button type="button" class="filter-btn ${active ? "active" : ""}" data-source-filter="${escapeHtml(s.id)}" aria-pressed="${active}">${escapeHtml(s.short_title || s.title)}</button>`;
+        }).join("");
+
+      row.querySelectorAll(".filter-btn[data-source-filter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          ACTIVE_SOURCE_FILTER = btn.dataset.sourceFilter;
+          EXCLUDED_SOURCES = [];
+          renderSourceChips();
+          if (LAST_RESPONSE && LAST_RESPONSE.mode === "semantic" && LAST_QUERY) {
+            runQuery(LAST_QUERY, false);
+          } else {
+            renderResults();
+          }
+        });
+      });
+    }
+
     function renderResults() {
       const container = document.getElementById("results");
       const toolbar = document.getElementById("toolbar");
@@ -1194,7 +1403,7 @@
 
       if (LAST_RESPONSE.loading) {
         toolbar.style.display = "none";
-        container.innerHTML = `<div class="notice">Searching <em>Jesus the Christ</em>…</div>`;
+        container.innerHTML = `<div class="notice">Searching Gospel Library sources…</div>`;
         return;
       }
 
@@ -1205,9 +1414,15 @@
       }
 
       const filteredRaw = LAST_RESPONSE.results.filter(r => {
-        const secOk = ACTIVE_FILTER === "all" ? true : r.section === ACTIVE_FILTER;
+        const srcId = r.src || "jtc";
+        const srcOk = (ACTIVE_SOURCE_FILTER === "all" || srcId === ACTIVE_SOURCE_FILTER)
+          && !EXCLUDED_SOURCES.includes(srcId);
+        const isPrimary = primarySectionsFor(srcId).has(r.section);
+        const secOk = ACTIVE_FILTER === "all"
+          ? true
+          : (ACTIVE_FILTER === "primary" ? isPrimary : !isPrimary);
         const matchOk = ACTIVE_MATCH_FILTER === "all" ? true : r.matchType === ACTIVE_MATCH_FILTER;
-        return secOk && matchOk;
+        return srcOk && secOk && matchOk;
       });
       const filtered = mergeAdjacentBodyResults(filteredRaw);
 
@@ -1218,8 +1433,8 @@
         : (LAST_RESPONSE.keys.length <= 4
             ? LAST_RESPONSE.keys.join(", ")
             : `${LAST_RESPONSE.keys[0]} – ${LAST_RESPONSE.keys[LAST_RESPONSE.keys.length - 1]} (${LAST_RESPONSE.keys.length} verses)`);
-      const exactCount = LAST_RESPONSE.results.filter(r => r.matchType === "exact").length;
-      const concCount = LAST_RESPONSE.results.filter(r => r.matchType === "conceptual").length;
+      const exactCount = filteredRaw.filter(r => r.matchType === "exact").length;
+      const concCount = filteredRaw.filter(r => r.matchType === "conceptual").length;
       const breakdown = (!isLive && concCount > 0) ? ` (${exactCount} exact · ${concCount} conceptual)` : "";
       const groupedNote = filtered.length < filteredRaw.length ? ` · grouped into ${filtered.length} passage${filtered.length === 1 ? "" : "s"}` : "";
       statusText.innerHTML = isLive
@@ -1227,15 +1442,21 @@
         : escapeHtml(`${filteredRaw.length} match${filteredRaw.length === 1 ? "" : "es"} for ${keyLabel}${breakdown}${groupedNote}`);
 
       if (!filtered.length) {
-        container.innerHTML = `<div class="notice">No matches in this filter. Try switching to <strong>All</strong>.</div>`;
+        container.innerHTML = `<div class="notice">No matches in this filter. Try switching to <strong>All Sources</strong> or <strong>All</strong>.</div>`;
         return;
       }
 
       container.innerHTML = filtered.slice(0, 25).map(r => {
+        const srcId = r.src || "jtc";
+        const srcBadgeClass = srcId === "ntsm" ? "badge-src-ntsm" : "badge-src-jtc";
+        const srcBadge = `<span class="badge ${srcBadgeClass}">${escapeHtml(r.sourceTitle || r.sourceAbbrev || srcId.toUpperCase())}</span>`;
         const pLabel = r.pRange || r.p;
+        const unitLabel = r.unitLabel || `Chapter ${r.ch}`;
         const mTypes = r.mergedMatchTypes || [r.matchType];
         const hasExact = mTypes.includes("exact");
         const hasConc = mTypes.includes("conceptual");
+        const isPrimary = primarySectionsFor(srcId).has(r.section);
+        const secDisplay = INDEX?.sources?.[srcId]?.sections?.[r.section] || r.section;
 
         let badgesHtml, citeLine;
         if (hasExact && hasConc) {
@@ -1245,14 +1466,14 @@
             : (r.span === 1
                 ? `<span class="badge badge-pinpoint">Pinpoint</span>`
                 : `<span class="badge badge-range">Range (${r.span}v)</span>`);
-          badgesHtml = `${exBadge}<span class="badge badge-conceptual">Conceptual · ${pct}%</span>`;
+          badgesHtml = `${srcBadge}${exBadge}<span class="badge badge-conceptual">Conceptual · ${pct}%</span>`;
           citeLine = `Cited as: <strong>${escapeHtml(r.cite)}</strong> · Exact + conceptual match (<strong>${pct}%</strong>)`;
         } else if (hasConc) {
           const pct = Math.round((r.conceptualScore ?? r.score ?? 0) * 100);
-          const secBadge = r.section === "notes"
-            ? `<span class="badge badge-notes">Notes to Chapter</span>`
-            : `<span class="badge badge-muted">Body</span>`;
-          badgesHtml = `<span class="badge badge-conceptual">Conceptual · ${pct}%</span>${secBadge}`;
+          const secBadge = !isPrimary
+            ? `<span class="badge badge-notes">${escapeHtml(secDisplay)}</span>`
+            : `<span class="badge badge-muted">${escapeHtml(secDisplay)}</span>`;
+          badgesHtml = `${srcBadge}<span class="badge badge-conceptual">Conceptual · ${pct}%</span>${secBadge}`;
           citeLine = `Conceptual match (<strong>${pct}%</strong>) · No direct citation`;
         } else {
           const primaryBadge = r.isChFallback
@@ -1260,10 +1481,10 @@
             : (r.span === 1
                 ? `<span class="badge badge-pinpoint">Pinpoint</span>`
                 : `<span class="badge badge-range">Range (${r.span}v)</span>`);
-          const secBadge = r.section === "notes"
-            ? `<span class="badge badge-notes">Notes to Chapter</span>`
+          const secBadge = !isPrimary
+            ? `<span class="badge badge-notes">${escapeHtml(secDisplay)}</span>`
             : `<span class="badge badge-muted">${escapeHtml(ORIGIN_LABELS[r.origin] || r.origin)}</span>`;
-          badgesHtml = `${primaryBadge}${secBadge}`;
+          badgesHtml = `${srcBadge}${primaryBadge}${secBadge}`;
           citeLine = `Cited as: <strong>${escapeHtml(r.cite)}</strong> · Exact citation`;
         }
 
@@ -1277,13 +1498,13 @@
           <article class="result-card">
             <div class="card-top">
               <a class="chapter-link" href="${escapeHtml(primaryHref)}"${primaryTarget}>
-                Chapter ${r.ch}: ${escapeHtml(r.chTitle)} (${escapeHtml(pLabel)})
+                ${escapeHtml(unitLabel)}: ${escapeHtml(r.chTitle)} (${escapeHtml(pLabel)})
               </a>
               <div class="badges">${badgesHtml}</div>
             </div>
             ${r.heading ? `<div class="heading-line">${escapeHtml(r.heading)}</div>` : ""}
             <div class="cite-line">${citeLine}</div>
-            <p class="snippet">${escapeHtml(r.snippet)}</p>
+            ${r.snippet ? `<p class="snippet">${escapeHtml(r.snippet)}</p>` : ""}
             <div class="card-footer">
               <span class="badge badge-muted">${escapeHtml(pLabel)}</span>
               <div>
@@ -1303,7 +1524,7 @@
         LAST_RESPONSE = {
           abstained: true,
           mode: "semantic",
-          reason: "Concept search is not configured yet. Try entering a scripture reference (Matthew, Mark, Luke, John, 3 Nephi 11–30, or Joseph Smith—Matthew).",
+          reason: "Concept search is not configured yet. Try entering a New Testament, 3 Nephi 11–30, or Joseph Smith—Matthew scripture reference.",
           keys: [],
           results: []
         };
@@ -1318,11 +1539,15 @@
       const token = getSemanticApiToken();
       if (token) headers["X-Study-Token"] = token;
 
+      const body = { query, limit: 15 };
+      if (ACTIVE_SOURCE_FILTER !== "all") body.sources = [ACTIVE_SOURCE_FILTER];
+      if (EXCLUDED_SOURCES.length) body.exclude_sources = EXCLUDED_SOURCES;
+
       try {
         const resp = await fetch(apiUrl, {
           method: "POST",
           headers,
-          body: JSON.stringify({ query, limit: 15 })
+          body: JSON.stringify(body)
         });
         if (reqId !== ACTIVE_REQUEST_ID) return;
         const data = await resp.json().catch(() => ({}));
@@ -1360,6 +1585,7 @@
 
     function runQuery(q, pushUrl = true) {
       const trimmed = (q || "").trim();
+      LAST_QUERY = trimmed;
       document.getElementById("queryInput").value = trimmed;
       const reqId = ++ACTIVE_REQUEST_ID;
       if (!INDEX || !trimmed) {
@@ -1379,7 +1605,6 @@
         window.history.replaceState({}, "", url);
       }
 
-      // Local-first routing: supported scripture references NEVER call the backend
       const parsed = parseQuery(trimmed);
       if (parsed.verses.length || parsed.chapters.length) {
         LAST_RESPONSE = searchIndex(trimmed);
@@ -1390,11 +1615,10 @@
         return;
       }
 
-      // Bare unsupported/out-of-bounds scripture ref (e.g. "Alma 32:21" or "Matthew 29:1")
       if (isBareScriptureReference(trimmed)) {
         LAST_RESPONSE = {
           abstained: true,
-          reason: `"${trimmed}" is outside the direct verse index (which covers Matthew, Mark, Luke, John, 3 Nephi 11–30, and Joseph Smith—Matthew). Paste the verse text itself to search Jesus the Christ by meaning.`,
+          reason: `"${trimmed}" is outside the direct verse index (which covers all 27 New Testament books, 3 Nephi 11–30, and Joseph Smith—Matthew). Paste the verse text itself to search by meaning.`,
           keys: [],
           results: []
         };
@@ -1402,7 +1626,6 @@
         return;
       }
 
-      // Free-text query (modern Bible translations, plain-English questions, talks) -> live concept search
       querySemanticApi(trimmed, reqId);
     }
 
@@ -1424,13 +1647,16 @@
       }
 
       SYNC_PICKER = function(firstKey) {
-        const m = /^(Matt|Mark|Luke|John|3 Ne|JS-M) (\d+)(?::(\d+))?$/.exec(firstKey);
-        if (!m) return;
-        bookEl.value = m[1];
+        const sp = firstKey.lastIndexOf(" ");
+        if (sp === -1) return;
+        const book = firstKey.slice(0, sp);
+        if (!SCRIPTURE_CHAPTER_VERSES[book]) return;
+        const [ch, v] = firstKey.slice(sp + 1).split(":");
+        bookEl.value = book;
         populateChapters();
-        chEl.value = m[2];
+        chEl.value = ch;
         populateVerses();
-        vEl.value = m[3] || "";
+        vEl.value = v || "";
       };
 
       bookEl.addEventListener("change", populateChapters);
@@ -1442,17 +1668,25 @@
       populateChapters();
     }
 
-    function onIndexLoaded(data) {
-      INDEX = data;
+    function onIndexLoaded(rawData) {
+      INDEX = normalizeIndexData(rawData);
       document.getElementById("loadError").style.display = "none";
-      const st = data.meta.stats;
+
+      const params = new URLSearchParams(window.location.search);
+      const srcParam = (params.get("source") || "").trim().toLowerCase();
+      if (srcParam && INDEX.sources[srcParam]) ACTIVE_SOURCE_FILTER = srcParam;
+      const exclParam = (params.get("exclude") || "").trim().toLowerCase();
+      if (exclParam) EXCLUDED_SOURCES = exclParam.split(",").map(s => s.trim()).filter(Boolean);
+
+      renderSourceChips();
+
+      const st = INDEX.meta.stats;
+      const srcNames = Object.values(INDEX.sources).map(s => `<em>${escapeHtml(s.title)}</em>`).join(" and ");
       document.getElementById("metaFooter").innerHTML =
         `Covers <strong>${st.unique_verses_indexed.toLocaleString()}</strong> scripture verses across ` +
-        `<strong>${st.paragraphs_indexed.toLocaleString()}</strong> paragraphs in <em>Jesus the Christ</em> (${st.chapters_parsed} chapters). ` +
+        `<strong>${st.paragraphs_indexed.toLocaleString()}</strong> passages in ${srcNames}. ` +
         `Links open official Gospel Library passages on <code>churchofjesuschrist.org</code>.`;
 
-      // Check URL params (?q=... or Android Web Share Target ?title=...&text=...&url=...)
-      const params = new URLSearchParams(window.location.search);
       const qParam = params.get("q");
       const shareRaw = [params.get("title"), params.get("text"), params.get("url")].filter(Boolean).join(" ").trim();
       if (qParam && qParam.trim()) {
@@ -1490,18 +1724,22 @@
     }
 
     async function loadIndex() {
-      const candidates = ["./data/index/jtc_index.json", "/data/index/jtc_index.json", "../data/index/jtc_index.json"];
+      const candidates = [
+        "./data/index/library_index.json",
+        "/data/index/library_index.json",
+        "../data/index/library_index.json",
+        "./data/index/jtc_index.json"
+      ];
       for (const path of candidates) {
         let cached = null;
         if ("caches" in window) {
           try { cached = await caches.match(path); } catch (_) {}
         }
         try {
-          // Cap revalidation wait at 500ms when a cached copy is ready; allow full load on first visit
           const resp = await fetchWithTimeout(path, cached ? 500 : 0);
           if (resp.ok) {
             if ("caches" in window) {
-              caches.open("jtc-index-data-v4").then(c => c.put(path, resp.clone())).catch(() => {});
+              caches.open("sci-index-data-v8").then(c => c.put(path, resp.clone())).catch(() => {});
             }
             onIndexLoaded(await resp.json());
             return;
@@ -1521,10 +1759,10 @@
       const errBox = document.getElementById("loadError");
       errBox.style.display = "block";
       errBox.innerHTML = `
-        <strong>Could not auto-load <code>jtc_index.json</code>.</strong>
+        <strong>Could not auto-load <code>library_index.json</code>.</strong>
         If you opened this file directly via <code>file://</code>, start a local server from the repo root
         (<code>.venv/bin/python -m http.server 8421</code> and visit <code>http://127.0.0.1:8421/</code>),
-        or select <code>data/index/jtc_index.json</code> below:
+        or select <code>data/index/library_index.json</code> below:
         <div class="file-fallback">
           <input type="file" id="manualIndexFile" accept=".json">
         </div>
@@ -1578,7 +1816,6 @@
       });
     });
 
-    // Register Service Worker & handle PWA Install prompt (enables Android Share Sheet integration)
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -1603,7 +1840,6 @@
       installBtn.style.display = "none";
     });
 
-    // Advanced settings panel for live concept search endpoint
     (function initSettings() {
       const panel = document.getElementById("settingsPanel");
       const urlIn = document.getElementById("apiUrlInput");

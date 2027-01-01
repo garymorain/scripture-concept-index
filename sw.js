@@ -1,11 +1,11 @@
-const CACHE_NAME = "jtc-index-v7";
+const CACHE_NAME = "sci-index-v8";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./web/icons/icon-192.png",
   "./web/icons/icon-512.png",
-  "./data/index/jtc_index.json"
+  "./data/index/library_index.json"
 ];
 
 self.addEventListener("install", (event) => {
@@ -63,7 +63,11 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Always prefer fresh index JSON & HTML when online, falling back to cache offline
-  if (url.pathname.endsWith("/jtc_index.json") || url.pathname.endsWith("/index.html")) {
+  if (
+    url.pathname.endsWith("/library_index.json") ||
+    url.pathname.endsWith("/jtc_index.json") ||
+    url.pathname.endsWith("/index.html")
+  ) {
     event.respondWith(networkFirst(req));
     return;
   }
