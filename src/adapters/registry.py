@@ -5,13 +5,15 @@ from __future__ import annotations
 from adapters.base import SourceAdapter
 from adapters.jtc import JTCAdapter
 from adapters.ntsm import NTSMAdapter
+from adapters.shnt import SHNTAdapter
 
 SOURCE_REGISTRY: dict[str, SourceAdapter] = {
     "jtc": JTCAdapter(),
     "ntsm": NTSMAdapter(),
+    "shnt": SHNTAdapter(),
 }
 
-DEFAULT_SOURCE_ORDER: tuple[str, ...] = ("jtc", "ntsm")
+DEFAULT_SOURCE_ORDER: tuple[str, ...] = ("jtc", "ntsm", "shnt")
 
 
 def list_source_ids() -> list[str]:

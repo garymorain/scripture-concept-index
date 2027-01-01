@@ -110,6 +110,8 @@
     {"id": "ms08", "category": "phase4_ntsm", "min_phase": 4, "query": "1 John 4:8", "expected_units": ["ntsm:52"], "abstain": false, "notes": "God is love (now in scope in Phase 4 full NT)"},
     {"id": "ms09", "category": "phase4_ntsm", "min_phase": 4, "query": "Revelation 14:6", "expected_units": ["ntsm:55", "jtc:41"], "abstain": false, "notes": "Angel flying in midst of heaven with everlasting gospel"},
     {"id": "ms10", "category": "phase4_ntsm", "min_phase": 4, "query": "Matthew 5:3", "exclude_sources": ["jtc"], "expected_units": ["ntsm:3"], "abstain": false, "notes": "Cross-source exclusion: exclude JTC -> returns NTSM Beatitudes"},
-    {"id": "ms11", "category": "phase4_ntsm", "min_phase": 4, "query": "Luke 15:11-32", "exclude_sources": ["jtc"], "expected_units": ["ntsm:18"], "abstain": false, "notes": "Cross-source exclusion: Prodigal Son in NTSM"}
+    {"id": "ms11", "category": "phase4_ntsm", "min_phase": 4, "query": "Luke 15:11-32", "exclude_sources": ["jtc"], "expected_units": ["ntsm:18"], "abstain": false, "notes": "Cross-source exclusion: Prodigal Son in NTSM"},
+    {"id": "ms12", "category": "phase4_shnt", "min_phase": 4, "query": "Matthew 5:13", "sources": ["shnt"], "expected_units": ["shnt:13"], "abstain": false, "notes": "Scripture Helps: New Testament - Salt of the earth"},
+    {"id": "ms13", "category": "phase4_shnt", "min_phase": 4, "query": "Acts 1:3", "sources": ["shnt"], "expected_units": ["shnt:32"], "abstain": false, "notes": "Scripture Helps: New Testament - Passion of Christ (modern hash p_ ID)"}
   ]
 }

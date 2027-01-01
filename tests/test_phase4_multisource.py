@@ -222,18 +222,22 @@ def test_api_v4_unified_matrix_source_filtering_and_copyright():
 def test_live_library_index_multisource_queries():
     idx = LibraryIndex.load(Path("data/index/library_index.json"))
     assert idx.is_v4 is True
-    assert set(idx.sources.keys()) == {"jtc", "ntsm"}
+    assert set(idx.sources.keys()) == {"jtc", "ntsm", "shnt"}
 
-    # Acts 2:38 resolves cleanly to NTSM Chapter 29 with no snippet text
+    # Acts 2:38 resolves cleanly to NTSM/SHNT with no snippet text
     res_acts = idx.search("Acts 2:38", limit=5)
     assert not res_acts["abstained"]
-    assert res_acts["results"][0].source_id == "ntsm"
-    assert res_acts["results"][0].unit_id == "29"
-    assert res_acts["results"][0].snippet == ""
+    assert any(r.source_id == "ntsm" and r.unit_id == "29" and r.snippet == "" for r in res_acts["results"])
 
-    # Matthew 5:3 returns both JTC and NTSM
-    res_m53 = idx.search("Matthew 5:3", limit=10)
-    assert {"jtc", "ntsm"}.issubset({r.source_id for r in res_m53["results"]})
+    # Matthew 5:3 returns JTC, NTSM, and SHNT
+    res_m53 = idx.search("Matthew 5:3", limit=15)
+    assert {"jtc", "ntsm", "shnt"}.issubset({r.source_id for r in res_m53["results"]})
+
+    # SHNT-only lookup returns clean Q&A heading with zero snippet
+    res_shnt = idx.search("Matthew 5:13", sources=["shnt"], limit=5)
+    assert not res_shnt["abstained"]
+    assert all(r.source_id == "shnt" and r.snippet == "" for r in res_shnt["results"])
+    assert any("salt" in r.heading.lower() for r in res_shnt["results"])
 
     # Romans 8:28 and Revelation 21:4 resolve in NTSM
     for ref, expected_unit in [("Romans 8:28", "36"), ("1 Cor 15:20", "40"), ("Rev 21:4", "56")]:

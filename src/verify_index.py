@@ -101,7 +101,7 @@ def verify_index_offline(
                 continue
             soup = BeautifulSoup(html_file.read_text(encoding="utf-8"), "lxml")
             html_anchors[(sid, str(uid))] = {
-                el["id"] for el in soup.find_all("p", id=re.compile(r"^p\d+$"))
+                el["id"] for el in soup.find_all("p", id=re.compile(r"^p(?:\d+|_[A-Za-z0-9]+)$"))
             }
 
     # 2. Verify every paragraph entry (unit existence, HTML anchor, and copyright guardrail!)
