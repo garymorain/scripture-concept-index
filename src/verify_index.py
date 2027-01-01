@@ -20,7 +20,7 @@ DEFAULT_HTML_DIR = Path("data/raw/jtc_html")
 
 
 def verify_index_offline(index_path: Path, html_dir: Path) -> tuple[list[str], dict]:
-    """Validate schema, verse bounds, and every pN anchor against cached HTML."""
+    """Validate schema, verse bounds, conceptual scores, and every pN anchor against cached HTML."""
     errors: list[str] = []
     data = json.loads(index_path.read_text(encoding="utf-8"))
 
@@ -34,6 +34,8 @@ def verify_index_offline(index_path: Path, html_dir: Path) -> tuple[list[str], d
     paragraphs = data["paragraphs"]
     verses = data["verses"]
     chapter_refs = data["chapter_refs"]
+    phase = data["meta"].get("phase", 1)
+    min_score = (data["meta"].get("hybrid") or {}).get("min_score", 0.0)
 
     # 1. Verify all 42 chapters exist
     for ch in range(1, 43):
@@ -66,7 +68,8 @@ def verify_index_offline(index_path: Path, html_dir: Path) -> tuple[list[str], d
             errors.append(f"Empty snippet for paragraph {pid}")
 
     # 4. Verify every verse key and hit reference
-    by_book = Counter()
+    by_book_total = Counter()
+    by_book_exact = Counter()
     for v_key, hits in verses.items():
         m = re.fullmatch(r"(Matt|Mark|Luke|John|3 Ne|JS-M) (\d+):(\d+)", v_key)
         if not m:
@@ -76,12 +79,40 @@ def verify_index_offline(index_path: Path, html_dir: Path) -> tuple[list[str], d
         if not is_valid_verse(book, ch_i, v_i):
             errors.append(f"Out-of-bounds scripture verse key: {v_key}")
             continue
-        by_book[book] += 1
+        by_book_total[book] += 1
         if not hits:
             errors.append(f"Empty hit list for verse {v_key}")
+
+        seen_pids: set[str] = set()
+        has_exact = False
         for h in hits:
-            if h["pid"] not in paragraphs:
-                errors.append(f"Verse {v_key} points to missing pid {h['pid']}")
+            pid = h.get("pid")
+            if pid not in paragraphs:
+                errors.append(f"Verse {v_key} points to missing pid {pid}")
+            if pid in seen_pids:
+                errors.append(f"Duplicate pid {pid} in verse {v_key}")
+            seen_pids.add(pid)
+
+            mtype = h.get("match_type")
+            if mtype == "exact":
+                has_exact = True
+                if not h.get("cite") or not h.get("origin"):
+                    errors.append(f"Exact hit missing cite/origin in {v_key} -> {pid}")
+                if "score" in h:
+                    sc = h["score"]
+                    if not isinstance(sc, (int, float)) or not (0.0 <= sc <= 1.0):
+                        errors.append(f"Invalid exact score {sc!r} in {v_key} -> {pid}")
+            elif mtype == "conceptual":
+                sc = h.get("score")
+                if not isinstance(sc, (int, float)) or not (0.0 <= sc <= 1.0):
+                    errors.append(f"Invalid conceptual score {sc!r} in {v_key} -> {pid}")
+                elif sc + 1e-4 < min_score:
+                    errors.append(f"Conceptual score {sc} below min_score {min_score} in {v_key} -> {pid}")
+            else:
+                errors.append(f"Unknown match_type {mtype!r} in {v_key} -> {pid}")
+
+        if has_exact:
+            by_book_exact[book] += 1
 
     # 5. Verify chapter_refs
     for ch_key, hits in chapter_refs.items():
@@ -93,20 +124,26 @@ def verify_index_offline(index_path: Path, html_dir: Path) -> tuple[list[str], d
             if h["pid"] not in paragraphs:
                 errors.append(f"Chapter ref {ch_key} points to missing pid {h['pid']}")
 
-    coverage = {}
+    coverage = {"_phase": phase}
     for book, ch_map in SCRIPTURE_CHAPTER_VERSES.items():
         total = sum(ch_map.values())
-        covered = by_book[book]
+        covered = by_book_total[book]
+        exact_cov = by_book_exact[book]
         coverage[book] = {
+            "exact": exact_cov,
             "indexed": covered,
             "total": total,
+            "exact_pct": round(100.0 * exact_cov / total, 1),
             "pct": round(100.0 * covered / total, 1),
         }
     total_all = sum(sum(ch_map.values()) for ch_map in SCRIPTURE_CHAPTER_VERSES.values())
-    total_cov = sum(by_book.values())
+    total_cov = sum(by_book_total.values())
+    total_exact = sum(by_book_exact.values())
     coverage["ALL"] = {
+        "exact": total_exact,
         "indexed": total_cov,
         "total": total_all,
+        "exact_pct": round(100.0 * total_exact / total_all, 1),
         "pct": round(100.0 * total_cov / total_all, 1),
     }
 
@@ -124,7 +161,7 @@ def verify_live_sample(index_path: Path, sample_size: int, seed: int = 42) -> li
     chosen = rng.sample(pids, min(sample_size, len(pids)))
 
     session = requests.Session()
-    session.headers.update({"User-Agent": "ScriptureConceptIndex/0.1 (link sanity check)"})
+    session.headers.update({"User-Agent": "ScriptureConceptIndex/0.2 (link sanity check)"})
 
     for pid in chosen:
         p = data["paragraphs"][pid]
@@ -157,9 +194,16 @@ def main() -> None:
     args = parser.parse_args()
 
     errors, coverage = verify_index_offline(args.index, args.html_dir)
-    print("Scripture Verse Coverage (Phase 1 Direct Citations):")
+    phase = coverage.pop("_phase", 1)
+    print(f"Scripture Verse Coverage (Phase {phase}):")
     for book, info in coverage.items():
-        print(f"  {book:4s}: {info['indexed']:4d} / {info['total']:4d} ({info['pct']:5.1f}%)")
+        if phase >= 2:
+            print(
+                f"  {book:4s}: {info['indexed']:4d} / {info['total']:4d} ({info['pct']:5.1f}% hybrid | "
+                f"{info['exact']:4d} exact = {info['exact_pct']:5.1f}%)"
+            )
+        else:
+            print(f"  {book:4s}: {info['indexed']:4d} / {info['total']:4d} ({info['pct']:5.1f}%)")
 
     if args.live_sample > 0:
         print(f"\nRunning live URL & anchor check on {args.live_sample} sampled links...")
@@ -171,7 +215,7 @@ def main() -> None:
             print(f"  - {e}")
         sys.exit(1)
 
-    print("\nPASSED: All schema checks, verse bounds, and paragraph anchors verified.")
+    print("\nPASSED: All schema checks, verse bounds, conceptual scores, and paragraph anchors verified.")
 
 
 if __name__ == "__main__":

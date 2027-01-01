@@ -24,6 +24,8 @@
       --range-fg: #2b4c8c;
       --notes-bg: #f6efe2;
       --notes-fg: #7b5313;
+      --conceptual-bg: #f1eaf9;
+      --conceptual-fg: #5b2d90;
       --warn-bg: #fdf2ec;
       --warn-fg: #8c3d1b;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -46,6 +48,8 @@
         --range-fg: #9cc0ff;
         --notes-bg: #362a16;
         --notes-fg: #f0c373;
+        --conceptual-bg: #2a203b;
+        --conceptual-fg: #c9a7f7;
         --warn-bg: #382119;
         --warn-fg: #f3a683;
         --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
@@ -207,6 +211,13 @@
       color: var(--muted);
     }
 
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
     .filter-group {
       display: flex;
       gap: 6px;
@@ -286,6 +297,7 @@
 
     .badge-pinpoint { background: var(--pinpoint-bg); color: var(--pinpoint-fg); }
     .badge-range { background: var(--range-bg); color: var(--range-fg); }
+    .badge-conceptual { background: var(--conceptual-bg); color: var(--conceptual-fg); }
     .badge-notes { background: var(--notes-bg); color: var(--notes-fg); }
     .badge-muted { background: var(--surface-alt); color: var(--muted); }
 
@@ -361,7 +373,7 @@
     <header>
       <div>
         <h1>Scripture Concept Index</h1>
-        <p class="subtitle">Map Gospel, 3 Nephi 11–30 &amp; JS—Matthew verses to chapters &amp; paragraphs in <em>Jesus the Christ</em> (Phase 1 · Direct Citations)</p>
+        <p class="subtitle">Map Gospel, 3 Nephi 11–30 &amp; JS—Matthew verses to chapters &amp; paragraphs in <em>Jesus the Christ</em> (Phase 2 · Hybrid Exact &amp; Conceptual Index)</p>
       </div>
       <button type="button" id="installBtn" class="btn-ghost">Install App</button>
     </header>
@@ -396,9 +408,9 @@
         <button type="button" class="chip" data-q="Matt 5:3-12">Matt 5:3–12</button>
         <button type="button" class="chip" data-q="3 Nephi 12:48">3 Ne 12:48</button>
         <button type="button" class="chip" data-q="JS-M 1:27">JS—M 1:27</button>
-        <button type="button" class="chip" data-q="Luke 2:7">Luke 2:7</button>
+        <button type="button" class="chip" data-q="Matt 27:12">Matt 27:12</button>
+        <button type="button" class="chip" data-q="Luke 9:25">Luke 9:25</button>
         <button type="button" class="chip" data-q="John 3:16">John 3:16</button>
-        <button type="button" class="chip" data-q="Mark 4:39">Mark 4:39</button>
         <button type="button" class="chip" data-q="Matt 26:39">Matt 26:39</button>
       </div>
     </section>
@@ -407,10 +419,17 @@
 
     <div id="toolbar" class="toolbar" style="display:none;">
       <div id="statusText"></div>
-      <div class="filter-group" role="group" aria-label="Section filter">
-        <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" class="filter-btn" data-filter="body" aria-pressed="false">Body</button>
-        <button type="button" class="filter-btn" data-filter="notes" aria-pressed="false">Notes to Chapter</button>
+      <div class="filter-controls">
+        <div class="filter-group" role="group" aria-label="Match type filter">
+          <button type="button" class="filter-btn active" data-match-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-btn" data-match-filter="exact" aria-pressed="false">Exact</button>
+          <button type="button" class="filter-btn" data-match-filter="conceptual" aria-pressed="false">Conceptual</button>
+        </div>
+        <div class="filter-group" role="group" aria-label="Section filter">
+          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All sections</button>
+          <button type="button" class="filter-btn" data-filter="body" aria-pressed="false">Body</button>
+          <button type="button" class="filter-btn" data-filter="notes" aria-pressed="false">Notes</button>
+        </div>
       </div>
     </div>
 
@@ -474,6 +493,7 @@
     let INDEX = null;
     let LAST_RESPONSE = null;
     let ACTIVE_FILTER = "all";
+    let ACTIVE_MATCH_FILTER = "all";
     let SYNC_PICKER = null;
 
     function maxVerse(book, ch) {
@@ -626,25 +646,56 @@
       if (!parsed.verses.length && !parsed.chapters.length) {
         return {
           abstained: true,
-          reason: "No supported scripture reference (Matthew, Mark, Luke, John, 3 Nephi 11–30, or Joseph Smith—Matthew) was found in that query. Phase 1 matches direct citations; Phase 2–3 will add conceptual search.",
+          reason: "No supported scripture reference (Matthew, Mark, Luke, John, 3 Nephi 11–30, or Joseph Smith—Matthew) was found in that query. Phase 2 indexes exact and conceptual matches for all 4,363 verses; Phase 3 will add free-text phrase search.",
           keys: [],
           results: []
         };
       }
 
       const agg = new Map();
+      function hitTier(hit, isChFallback) {
+        if (isChFallback) return 2;
+        return hit.match_type === "conceptual" ? 1 : 0;
+      }
+
+      function hybridRankScore(hit, section) {
+        if (typeof hit.score !== "number") return null;
+        const isBody = section === "body";
+        if (hit.match_type === "conceptual") {
+          return hit.score + (isBody ? 0.0 : -0.02);
+        }
+        const span = hit.span || 999;
+        let bonus;
+        if (span <= 1) bonus = isBody ? 0.10 : 0.04;
+        else if (span <= 5) bonus = isBody ? 0.07 : 0.02;
+        else if (span <= 15) bonus = isBody ? 0.04 : 0.00;
+        else bonus = isBody ? 0.02 : -0.01;
+        return hit.score + bonus;
+      }
+
       function addHit(pid, hit, key, isChFallback) {
+        const tier = hitTier(hit, isChFallback);
+        const score = typeof hit.score === "number" ? hit.score : 0;
+        const pSec = INDEX.paragraphs[pid].section;
+        const hScore = (!isChFallback && typeof hit.score === "number") ? hybridRankScore(hit, pSec) : null;
         const cur = agg.get(pid);
         if (!cur) {
-          agg.set(pid, { hit, keys: [key], isChFallback });
+          agg.set(pid, { hit, tier, keys: [key], isChFallback, maxScore: score, maxHybrid: hScore });
           return;
         }
         if (!cur.keys.includes(key)) cur.keys.push(key);
-        if (cur.isChFallback && !isChFallback) {
+        if (score > cur.maxScore) cur.maxScore = score;
+        if (hScore !== null && (cur.maxHybrid === null || hScore > cur.maxHybrid)) cur.maxHybrid = hScore;
+        if (tier < cur.tier) {
           cur.hit = hit;
-          cur.isChFallback = false;
-        } else if (cur.isChFallback === isChFallback && hit.span < cur.hit.span) {
-          cur.hit = hit;
+          cur.tier = tier;
+          cur.isChFallback = isChFallback;
+        } else if (tier === cur.tier) {
+          if (tier === 1) {
+            if (score > (cur.hit.score || 0)) cur.hit = hit;
+          } else if ((hit.span || 999) < (cur.hit.span || 999)) {
+            cur.hit = hit;
+          }
         }
       }
 
@@ -668,7 +719,7 @@
       if (!agg.size) {
         return {
           abstained: true,
-          reason: `No direct citations of ${allKeys.slice(0, 3).join(", ")} were found in Jesus the Christ (Phase 1 covers direct citations; Phase 2 semantic matching will surface conceptual parallels).`,
+          reason: `No direct citations or high-confidence conceptual matches were found in Jesus the Christ for ${allKeys.slice(0, 3).join(", ")}.`,
           keys: allKeys,
           results: []
         };
@@ -676,31 +727,48 @@
 
       const multiQuery = parsed.verses.length > 1 || parsed.chapters.length > 0;
       const originRank = { inline: 0, footnote: 1, heading_note: 2 };
-      const tier = s => s <= 1 ? 0 : (s <= 5 ? 1 : (s <= 15 ? 2 : 3));
+      const specTier = s => s <= 1 ? 0 : (s <= 5 ? 1 : (s <= 15 ? 2 : 3));
+      const useHybridRerank = [...agg.values()].some(
+        info => !info.isChFallback && info.maxHybrid !== null && info.tier === 0
+      );
+
+      function sortTuple(pid, info) {
+        const p = INDEX.paragraphs[pid];
+        const secRank = p.section === "body" ? 0 : 1;
+        const pNum = parseInt(p.p.slice(1), 10) || 0;
+        if (useHybridRerank && !info.isChFallback && info.maxHybrid !== null) {
+          const bonus = multiQuery ? 0.025 * Math.log1p(info.keys.length - 1) : 0;
+          return [
+            0,
+            -Math.round((info.maxHybrid + bonus) * 10000) / 10000,
+            info.hit.match_type === "conceptual" ? 1 : 0,
+            multiQuery ? -info.keys.length : 0,
+            secRank,
+            0,
+            p.ch,
+            pNum
+          ];
+        }
+        if (info.tier === 1) {
+          const bonus = multiQuery ? 0.025 * Math.log1p(info.keys.length - 1) : 0;
+          return [1, -Math.round((info.maxScore + bonus) * 10000) / 10000, multiQuery ? -info.keys.length : 0, secRank, 0, 0, p.ch, pNum];
+        }
+        const span = info.hit.span || 999;
+        return [
+          info.tier,
+          multiQuery ? -info.keys.length : 0,
+          specTier(span),
+          secRank,
+          span,
+          originRank[info.hit.origin] ?? 9,
+          p.ch,
+          pNum
+        ];
+      }
 
       const sorted = [...agg.entries()].sort((a, b) => {
-        const [pidA, infoA] = a, [pidB, infoB] = b;
-        const pA = INDEX.paragraphs[pidA], pB = INDEX.paragraphs[pidB];
-        const kA = [
-          infoA.isChFallback ? 1 : 0,
-          multiQuery ? -infoA.keys.length : 0,
-          tier(infoA.hit.span),
-          pA.section === "body" ? 0 : 1,
-          infoA.hit.span,
-          originRank[infoA.hit.origin] ?? 9,
-          pA.ch,
-          parseInt(pA.p.slice(1), 10) || 0
-        ];
-        const kB = [
-          infoB.isChFallback ? 1 : 0,
-          multiQuery ? -infoB.keys.length : 0,
-          tier(infoB.hit.span),
-          pB.section === "body" ? 0 : 1,
-          infoB.hit.span,
-          originRank[infoB.hit.origin] ?? 9,
-          pB.ch,
-          parseInt(pB.p.slice(1), 10) || 0
-        ];
+        const kA = sortTuple(a[0], a[1]);
+        const kB = sortTuple(b[0], b[1]);
         for (let i = 0; i < kA.length; i++) {
           if (kA[i] !== kB[i]) return kA[i] - kB[i];
         }
@@ -710,6 +778,7 @@
       const results = sorted.map(([pid, info]) => {
         const p = INDEX.paragraphs[pid];
         const ch = INDEX.chapters[String(p.ch)];
+        const mType = info.hit.match_type || "exact";
         return {
           pid,
           ch: p.ch,
@@ -719,9 +788,11 @@
           heading: p.heading || "",
           snippet: p.snippet,
           url: `${INDEX.meta.base_url}/${ch.slug}?lang=eng&id=${p.p}#${p.p}`,
-          cite: info.hit.cite,
-          origin: info.hit.origin,
-          span: info.hit.span,
+          matchType: mType,
+          cite: info.hit.cite || "",
+          origin: info.hit.origin || (mType === "conceptual" ? "semantic" : ""),
+          span: info.hit.span || 0,
+          score: typeof info.hit.score === "number" ? info.hit.score : null,
           matchedKeys: info.keys,
           isChFallback: info.isChFallback
         };
@@ -753,30 +824,46 @@
         return;
       }
 
-      const filtered = LAST_RESPONSE.results.filter(r =>
-        ACTIVE_FILTER === "all" ? true : r.section === ACTIVE_FILTER
-      );
+      const filtered = LAST_RESPONSE.results.filter(r => {
+        const secOk = ACTIVE_FILTER === "all" ? true : r.section === ACTIVE_FILTER;
+        const matchOk = ACTIVE_MATCH_FILTER === "all" ? true : r.matchType === ACTIVE_MATCH_FILTER;
+        return secOk && matchOk;
+      });
 
       toolbar.style.display = "flex";
       const keyLabel = LAST_RESPONSE.keys.length <= 4
         ? LAST_RESPONSE.keys.join(", ")
         : `${LAST_RESPONSE.keys[0]} – ${LAST_RESPONSE.keys[LAST_RESPONSE.keys.length - 1]} (${LAST_RESPONSE.keys.length} verses)`;
-      statusText.textContent = `${filtered.length} match${filtered.length === 1 ? "" : "es"} for ${keyLabel}`;
+      const exactCount = LAST_RESPONSE.results.filter(r => r.matchType === "exact").length;
+      const concCount = LAST_RESPONSE.results.filter(r => r.matchType === "conceptual").length;
+      const breakdown = concCount > 0 ? ` (${exactCount} exact · ${concCount} conceptual)` : "";
+      statusText.textContent = `${filtered.length} match${filtered.length === 1 ? "" : "es"} for ${keyLabel}${breakdown}`;
 
       if (!filtered.length) {
-        container.innerHTML = `<div class="notice">No matches in this section filter. Try switching to <strong>All</strong>.</div>`;
+        container.innerHTML = `<div class="notice">No matches in this filter. Try switching to <strong>All</strong>.</div>`;
         return;
       }
 
       container.innerHTML = filtered.slice(0, 25).map(r => {
-        const specBadge = r.isChFallback
-          ? `<span class="badge badge-muted">Chapter ref</span>`
-          : (r.span === 1
-              ? `<span class="badge badge-pinpoint">Pinpoint</span>`
-              : `<span class="badge badge-range">Range (${r.span}v)</span>`);
-        const secBadge = r.section === "notes"
-          ? `<span class="badge badge-notes">Notes to Chapter</span>`
-          : `<span class="badge badge-muted">${escapeHtml(ORIGIN_LABELS[r.origin] || r.origin)}</span>`;
+        let primaryBadge, secBadge, citeLine;
+        if (r.matchType === "conceptual") {
+          const pct = Math.round((r.score || 0) * 100);
+          primaryBadge = `<span class="badge badge-conceptual">Conceptual · ${pct}%</span>`;
+          secBadge = r.section === "notes"
+            ? `<span class="badge badge-notes">Notes to Chapter</span>`
+            : `<span class="badge badge-muted">Body</span>`;
+          citeLine = `Conceptual similarity (<strong>${pct}%</strong>) · No direct citation`;
+        } else {
+          primaryBadge = r.isChFallback
+            ? `<span class="badge badge-muted">Chapter ref</span>`
+            : (r.span === 1
+                ? `<span class="badge badge-pinpoint">Pinpoint</span>`
+                : `<span class="badge badge-range">Range (${r.span}v)</span>`);
+          secBadge = r.section === "notes"
+            ? `<span class="badge badge-notes">Notes to Chapter</span>`
+            : `<span class="badge badge-muted">${escapeHtml(ORIGIN_LABELS[r.origin] || r.origin)}</span>`;
+          citeLine = `Cited as: <strong>${escapeHtml(r.cite)}</strong> · Exact citation`;
+        }
 
         return `
           <article class="result-card">
@@ -784,10 +871,10 @@
               <a class="chapter-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">
                 Chapter ${r.ch}: ${escapeHtml(r.chTitle)} (${escapeHtml(r.p)})
               </a>
-              <div class="badges">${specBadge}${secBadge}</div>
+              <div class="badges">${primaryBadge}${secBadge}</div>
             </div>
             ${r.heading ? `<div class="heading-line">${escapeHtml(r.heading)}</div>` : ""}
-            <div class="cite-line">Cited as: <strong>${escapeHtml(r.cite)}</strong> · Exact citation</div>
+            <div class="cite-line">${citeLine}</div>
             <p class="snippet">${escapeHtml(r.snippet)}</p>
             <div class="card-footer">
               <span class="badge badge-muted">${escapeHtml(r.p)}</span>
@@ -863,9 +950,12 @@
       INDEX = data;
       document.getElementById("loadError").style.display = "none";
       const st = data.meta.stats;
+      const hybridNote = data.meta.phase >= 2 && data.meta.hybrid
+        ? ` (hybrid exact + <code>${escapeHtml(data.meta.hybrid.embedding_model)}</code> conceptual matches)`
+        : "";
       document.getElementById("metaFooter").innerHTML =
         `Index loaded: <strong>${st.unique_verses_indexed.toLocaleString()}</strong> scripture verses (Gospels, 3 Nephi 11–30 &amp; JS—M) across ` +
-        `<strong>${st.paragraphs_indexed}</strong> paragraphs in <em>Jesus the Christ</em> (${st.chapters_parsed} chapters). ` +
+        `<strong>${st.paragraphs_indexed.toLocaleString()}</strong> paragraphs in <em>Jesus the Christ</em> (${st.chapters_parsed} chapters)${hybridNote}. ` +
         `Links open official <code>churchofjesuschrist.org</code> anchors.`;
 
       // Check URL params (?q=... or Android Web Share Target ?title=...&text=...&url=...)
@@ -895,16 +985,44 @@
       }
     }
 
+    async function fetchWithTimeout(path, timeoutMs) {
+      if (!timeoutMs) return fetch(path, { cache: "no-cache" });
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        return await fetch(path, { cache: "no-cache", signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function loadIndex() {
       const candidates = ["../data/index/jtc_index.json", "./jtc_index.json", "/data/index/jtc_index.json"];
       for (const path of candidates) {
+        let cached = null;
+        if ("caches" in window) {
+          try { cached = await caches.match(path); } catch (_) {}
+        }
         try {
-          const resp = await fetch(path);
+          // Cap revalidation wait at 500ms when a cached copy is ready; allow full load on first visit
+          const resp = await fetchWithTimeout(path, cached ? 500 : 0);
           if (resp.ok) {
+            if ("caches" in window) {
+              caches.open("jtc-index-data-v3").then(c => c.put(path, resp.clone())).catch(() => {});
+            }
             onIndexLoaded(await resp.json());
             return;
           }
-        } catch (_) {}
+        } catch (_) {
+          if (cached && cached.ok) {
+            onIndexLoaded(await cached.json());
+            return;
+          }
+        }
+        if (cached && cached.ok) {
+          onIndexLoaded(await cached.json());
+          return;
+        }
       }
 
       const errBox = document.getElementById("loadError");
@@ -934,10 +1052,22 @@
       btn.addEventListener("click", () => runQuery(btn.dataset.q));
     });
 
-    document.querySelectorAll(".filter-btn").forEach(btn => {
+    document.querySelectorAll(".filter-btn[data-filter]").forEach(btn => {
       btn.addEventListener("click", () => {
         ACTIVE_FILTER = btn.dataset.filter;
-        document.querySelectorAll(".filter-btn").forEach(b => {
+        document.querySelectorAll(".filter-btn[data-filter]").forEach(b => {
+          const isActive = b === btn;
+          b.classList.toggle("active", isActive);
+          b.setAttribute("aria-pressed", String(isActive));
+        });
+        renderResults();
+      });
+    });
+
+    document.querySelectorAll(".filter-btn[data-match-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        ACTIVE_MATCH_FILTER = btn.dataset.matchFilter;
+        document.querySelectorAll(".filter-btn[data-match-filter]").forEach(b => {
           const isActive = b === btn;
           b.classList.toggle("active", isActive);
           b.setAttribute("aria-pressed", String(isActive));

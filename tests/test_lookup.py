@@ -114,3 +114,47 @@ def test_lookup_joseph_smith_matthew():
     assert 41 in chapters
 
 
+@pytest.mark.skipif(not INDEX_PATH.exists(), reason="jtc_index.json not built yet")
+def test_lookup_phase2_conceptual_and_hybrid():
+    idx = JTCIndex.load(INDEX_PATH)
+    if idx.data["meta"].get("phase", 1) < 2:
+        pytest.skip("Index is Phase 1 only")
+
+    # Unindexed Phase 1 verses now resolve via conceptual matches
+    for query, expected_ch in [
+        ("Matt 27:12", 34),
+        ("Mark 14:60", 34),
+        ("Luke 9:25", 22),
+        ("John 5:39", 15),
+        ("JS-M 1:13", 32),
+    ]:
+        res = idx.search(query, limit=5)
+        assert not res["abstained"], f"{query} unexpectedly abstained"
+        assert res["results"][0].chapter == expected_ch
+        assert res["results"][0].match_type == "conceptual"
+        assert res["results"][0].score is not None and res["results"][0].score >= 0.685
+
+    # Hybrid score re-ranking promotes a high-confidence conceptual body match
+    # (Ch 23:p3 quoting Peter's exact "three tabernacles" words) ahead of broad range
+    # and Notes-to-Chapter peripheral mentions for Mark 9:5
+    res_mk9 = idx.search("Mark 9:5", limit=5)
+    assert not res_mk9["abstained"]
+    assert res_mk9["results"][0].pid == "23:p3"
+    assert res_mk9["results"][0].match_type == "conceptual"
+    assert res_mk9["results"][1].pid == "23:p1"
+    assert res_mk9["results"][1].match_type == "exact"
+
+    # High-confidence conceptual match in Ch 33 surfaces alongside exact Ch 16 on John 14:6
+    res_j14 = idx.search("John 14:6", limit=5)
+    assert {r.chapter for r in res_j14["results"][:2]} == {16, 33}
+
+    # Match-type filtering works cleanly
+    res_exact_only = idx.search("Mark 9:5", limit=10, match_type="exact")
+    assert all(r.match_type == "exact" for r in res_exact_only["results"])
+    assert len(res_exact_only["results"]) >= 2
+    res_conc_only = idx.search("Mark 9:5", limit=10, match_type="conceptual")
+    assert all(r.match_type == "conceptual" for r in res_conc_only["results"])
+    assert res_conc_only["results"][0].pid == "23:p3"
+
+
+
