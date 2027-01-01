@@ -1,4 +1,4 @@
-const CACHE_NAME = "jtc-index-v5";
+const CACHE_NAME = "jtc-index-v6";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

@@ -574,6 +574,18 @@
       window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
     ) ? "http://127.0.0.1:8080" : "https://jtc-semantic-search-931540925409.us-central1.run.app";
 
+    const IS_ANDROID = /Android/i.test((typeof navigator !== "undefined" && navigator.userAgent) || "");
+
+    function toGospelLibraryHref(httpsUrl) {
+      if (!IS_ANDROID || !httpsUrl.startsWith("https://")) return httpsUrl;
+      // Strip #fragment before #Intent so Android Intent.parseUri() doesn't see a double '#',
+      // while preserving ?lang=eng&id=pN (used by org.lds.ldssa) and full fallback URL.
+      const noScheme = httpsUrl.slice("https://".length);
+      const withoutHash = noScheme.split("#")[0];
+      const fallback = encodeURIComponent(httpsUrl);
+      return `intent://${withoutHash}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=org.lds.ldssa;S.browser_fallback_url=${fallback};end`;
+    }
+
     let INDEX = null;
     let LAST_RESPONSE = null;
     let ACTIVE_FILTER = "all";
@@ -1109,10 +1121,16 @@
           citeLine = `Cited as: <strong>${escapeHtml(r.cite)}</strong> · Exact citation`;
         }
 
+        const primaryHref = toGospelLibraryHref(r.url);
+        const primaryTarget = IS_ANDROID ? "" : ` target="_blank" rel="noopener"`;
+        const webFallbackLink = IS_ANDROID
+          ? ` <span style="color:var(--border);margin:0 4px;">·</span> <a class="open-link" style="font-weight:500;color:var(--muted);" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">Web</a>`
+          : "";
+
         return `
           <article class="result-card">
             <div class="card-top">
-              <a class="chapter-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">
+              <a class="chapter-link" href="${escapeHtml(primaryHref)}"${primaryTarget}>
                 Chapter ${r.ch}: ${escapeHtml(r.chTitle)} (${escapeHtml(pLabel)})
               </a>
               <div class="badges">${badgesHtml}</div>
@@ -1122,9 +1140,11 @@
             <p class="snippet">${escapeHtml(r.snippet)}</p>
             <div class="card-footer">
               <span class="badge badge-muted">${escapeHtml(pLabel)}</span>
-              <a class="open-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">
-                Open in Gospel Library ↗
-              </a>
+              <div>
+                <a class="open-link" href="${escapeHtml(primaryHref)}"${primaryTarget}>
+                  ${IS_ANDROID ? "Open in Gospel Library App ↗" : "Open in Gospel Library ↗"}
+                </a>${webFallbackLink}
+              </div>
             </div>
           </article>
         `;
