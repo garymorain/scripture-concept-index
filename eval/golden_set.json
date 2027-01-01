@@ -112,6 +112,8 @@
     {"id": "ms10", "category": "phase4_ntsm", "min_phase": 4, "query": "Matthew 5:3", "exclude_sources": ["jtc"], "expected_units": ["ntsm:3"], "abstain": false, "notes": "Cross-source exclusion: exclude JTC -> returns NTSM Beatitudes"},
     {"id": "ms11", "category": "phase4_ntsm", "min_phase": 4, "query": "Luke 15:11-32", "exclude_sources": ["jtc"], "expected_units": ["ntsm:18"], "abstain": false, "notes": "Cross-source exclusion: Prodigal Son in NTSM"},
     {"id": "ms12", "category": "phase4_shnt", "min_phase": 4, "query": "Matthew 5:13", "sources": ["shnt"], "expected_units": ["shnt:13"], "abstain": false, "notes": "Scripture Helps: New Testament - Salt of the earth"},
-    {"id": "ms13", "category": "phase4_shnt", "min_phase": 4, "query": "Acts 1:3", "sources": ["shnt"], "expected_units": ["shnt:32"], "abstain": false, "notes": "Scripture Helps: New Testament - Passion of Christ (modern hash p_ ID)"}
+    {"id": "ms13", "category": "phase4_shnt", "min_phase": 4, "query": "Acts 1:3", "sources": ["shnt"], "expected_units": ["shnt:32"], "abstain": false, "notes": "Scripture Helps: New Testament - Passion of Christ (modern hash p_ ID)"},
+    {"id": "ms14", "category": "phase4_jst", "min_phase": 4, "query": "Matthew 5:19", "sources": ["jst"], "expected_units": ["jst:matt-5"], "abstain": false, "notes": "JST Appendix offset alignment: KJV Matt 5:19 -> JST Matt 5:21"},
+    {"id": "ms15", "category": "phase4_jst", "min_phase": 4, "query": "John 1:1", "sources": ["jst"], "expected_units": ["jst:john-1"], "abstain": false, "notes": "JST Appendix: In the beginning was the gospel preached through the Son"}
   ]
 }

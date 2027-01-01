@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scripture Concept Index — Jesus the Christ, NT Student Manual &amp; Scripture Helps</title>
-  <meta name="description" content="Find where Jesus the Christ, the New Testament Student Manual, and Scripture Helps: New Testament discuss any verse in the New Testament, 3 Nephi 11–30, or Joseph Smith—Matthew—or search by question or Bible quote—with direct links to Gospel Library.">
+  <title>Scripture Concept Index — Gospel Library Companion</title>
+  <meta name="description" content="Find where Jesus the Christ, the New Testament Student Manual, Scripture Helps: New Testament, and the Joseph Smith Translation discuss any verse in the New Testament, 3 Nephi 11–30, or Joseph Smith—Matthew—or search by question or Bible quote.">
   <link rel="canonical" href="https://jtc.garymorain.com/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jtc.garymorain.com/">
   <meta property="og:title" content="Scripture Concept Index — Gospel Library Companion">
-  <meta property="og:description" content="Look up New Testament, 3 Nephi 11–30, and Joseph Smith—Matthew verses—or search by question or quote—across Jesus the Christ, New Testament Student Manual, and Scripture Helps: New Testament.">
+  <meta property="og:description" content="Look up New Testament, 3 Nephi 11–30, and Joseph Smith—Matthew verses—or search by question or quote—across Jesus the Christ, New Testament Student Manual, Scripture Helps: New Testament, and the Joseph Smith Translation.">
   <meta property="og:image" content="https://jtc.garymorain.com/web/icons/icon-512.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./web/icons/icon-192.png">
@@ -39,6 +39,8 @@
       --src-ntsm-fg: #155e57;
       --src-shnt-bg: #f9efe1;
       --src-shnt-fg: #8a4b14;
+      --src-jst-bg: #f6e8ee;
+      --src-jst-fg: #7d244b;
       --warn-bg: #fdf2ec;
       --warn-fg: #8c3d1b;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -69,6 +71,8 @@
         --src-ntsm-fg: #7adbc9;
         --src-shnt-bg: #3a2916;
         --src-shnt-fg: #f2be7a;
+        --src-jst-bg: #3a1d2b;
+        --src-jst-fg: #f09ec2;
         --warn-bg: #382119;
         --warn-fg: #f3a683;
         --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
@@ -464,6 +468,7 @@
     .badge-src-jtc { background: var(--src-jtc-bg); color: var(--src-jtc-fg); }
     .badge-src-ntsm { background: var(--src-ntsm-bg); color: var(--src-ntsm-fg); }
     .badge-src-shnt { background: var(--src-shnt-bg); color: var(--src-shnt-fg); }
+    .badge-src-jst { background: var(--src-jst-bg); color: var(--src-jst-fg); }
     .badge-pinpoint { background: var(--pinpoint-bg); color: var(--pinpoint-fg); }
     .badge-range { background: var(--range-bg); color: var(--range-fg); }
     .badge-conceptual { background: var(--conceptual-bg); color: var(--conceptual-fg); }
@@ -554,7 +559,7 @@
       <div>
         <div class="eyebrow">Gospel Library Companion</div>
         <h1>Scripture Concept Index</h1>
-        <p class="subtitle">Find where <em>Jesus the Christ</em>, the <em>New Testament Student Manual</em>, and <em>Scripture Helps: New Testament</em> discuss any New Testament, 3 Nephi 11–30, or Joseph Smith—Matthew verse—or search by question or Bible quote.</p>
+        <p class="subtitle">Find where <em>Jesus the Christ</em>, the <em>New Testament Student Manual</em>, <em>Scripture Helps: New Testament</em>, and the <em>Joseph Smith Translation</em> discuss any New Testament, 3 Nephi 11–30, or Joseph Smith—Matthew verse—or search by question or Bible quote.</p>
       </div>
       <div class="header-actions">
         <button type="button" id="guideToggleBtn" class="btn-ghost" aria-expanded="true" aria-controls="guideCard">How to Use</button>
@@ -1453,9 +1458,12 @@
 
       container.innerHTML = filtered.slice(0, 25).map(r => {
         const srcId = r.src || "jtc";
-        const srcBadgeClass = srcId === "ntsm"
-          ? "badge-src-ntsm"
-          : (srcId === "shnt" ? "badge-src-shnt" : "badge-src-jtc");
+        const srcBadgeClass = ({
+          jtc: "badge-src-jtc",
+          ntsm: "badge-src-ntsm",
+          shnt: "badge-src-shnt",
+          jst: "badge-src-jst"
+        })[srcId] || "badge-src-jtc";
         const srcBadge = `<span class="badge ${srcBadgeClass}">${escapeHtml(r.sourceTitle || r.sourceAbbrev || srcId.toUpperCase())}</span>`;
         const pLabel = r.pRange || r.p;
         const unitLabel = r.unitLabel || `Chapter ${r.ch}`;

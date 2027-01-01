@@ -222,7 +222,7 @@ def test_api_v4_unified_matrix_source_filtering_and_copyright():
 def test_live_library_index_multisource_queries():
     idx = LibraryIndex.load(Path("data/index/library_index.json"))
     assert idx.is_v4 is True
-    assert set(idx.sources.keys()) == {"jtc", "ntsm", "shnt"}
+    assert set(idx.sources.keys()) == {"jtc", "ntsm", "shnt", "jst"}
 
     # Acts 2:38 resolves cleanly to NTSM/SHNT with no snippet text
     res_acts = idx.search("Acts 2:38", limit=5)
@@ -232,6 +232,12 @@ def test_live_library_index_multisource_queries():
     # Matthew 5:3 returns JTC, NTSM, and SHNT
     res_m53 = idx.search("Matthew 5:3", limit=15)
     assert {"jtc", "ntsm", "shnt"}.issubset({r.source_id for r in res_m53["results"]})
+
+    # JST pinpoint alignment: KJV Matt 5:19 maps directly to JST Matt 5:21 with zero snippet
+    res_jst = idx.search("Matthew 5:19", sources=["jst"], limit=5)
+    assert not res_jst["abstained"]
+    assert res_jst["results"][0].pid == "jst:matt-5:p21"
+    assert res_jst["results"][0].snippet == ""
 
     # SHNT-only lookup returns clean Q&A heading with zero snippet
     res_shnt = idx.search("Matthew 5:13", sources=["shnt"], limit=5)
