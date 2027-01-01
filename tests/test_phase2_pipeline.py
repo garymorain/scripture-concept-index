@@ -128,18 +128,24 @@ def test_hybrid_selection_and_lookup_ranking():
     assert idx_data["meta"]["phase"] == 2
     idx = JTCIndex(idx_data)
 
-    # Exact ranks before conceptual for Matt 27:11
+    # Adjacent body paragraphs 34:p1 (exact) + 34:p2 (conceptual) merge into one p1–p2 hybrid range
     res_11 = idx.search("Matt 27:11")
-    assert [r.pid for r in res_11["results"]] == ["34:p1", "34:p2"]
-    assert [r.match_type for r in res_11["results"]] == ["exact", "conceptual"]
+    assert len(res_11["results"]) == 1
+    assert res_11["results"][0].pid == "34:p1"
+    assert res_11["results"][0].paragraph_range == "p1–p2"
+    assert res_11["results"][0].url.endswith("chapter-34?lang=eng&id=p1-p2#p1")
+    assert res_11["results"][0].merged_match_types == ["exact", "conceptual"]
 
-    # Conceptual filter returns only 34:p2
+    # Conceptual filter returns only 34:p2 (unmerged)
     res_11_c = idx.search("Matt 27:11", match_type="conceptual")
     assert [r.pid for r in res_11_c["results"]] == ["34:p2"]
+    assert res_11_c["results"][0].paragraph_range == "p2"
 
-    # Unindexed verse Matt 27:12 gets ranked conceptual matches
+    # Unindexed verse Matt 27:12 merges 34:p1 + 34:p2 into p1–p2, keeping highest-ranked 34:p2 (0.88) as primary
     res_12 = idx.search("Matt 27:12")
     assert not res_12["abstained"]
-    assert [r.pid for r in res_12["results"]] == ["34:p2", "34:p1"]
+    assert len(res_12["results"]) == 1
+    assert res_12["results"][0].pid == "34:p2"
+    assert res_12["results"][0].paragraph_range == "p1–p2"
     assert res_12["results"][0].score == 0.88
 

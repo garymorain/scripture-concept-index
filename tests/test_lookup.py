@@ -134,27 +134,54 @@ def test_lookup_phase2_conceptual_and_hybrid():
         assert res["results"][0].match_type == "conceptual"
         assert res["results"][0].score is not None and res["results"][0].score >= 0.685
 
-    # Hybrid score re-ranking promotes a high-confidence conceptual body match
-    # (Ch 23:p3 quoting Peter's exact "three tabernacles" words) ahead of broad range
-    # and Notes-to-Chapter peripheral mentions for Mark 9:5
+    # Hybrid score re-ranking promotes Ch 23:p3 (quoting Peter's "three tabernacles" words)
+    # to #1 and clusters nearby body paragraphs p1 + p3 into one card ("p1, p3")
     res_mk9 = idx.search("Mark 9:5", limit=5)
     assert not res_mk9["abstained"]
     assert res_mk9["results"][0].pid == "23:p3"
-    assert res_mk9["results"][0].match_type == "conceptual"
-    assert res_mk9["results"][1].pid == "23:p1"
-    assert res_mk9["results"][1].match_type == "exact"
+    assert res_mk9["results"][0].paragraph_range == "p1, p3"
+    assert res_mk9["results"][0].url.endswith("chapter-23?lang=eng&id=p1%2Cp3#p1")
+    assert set(res_mk9["results"][0].merged_match_types or []) == {"exact", "conceptual"}
 
     # High-confidence conceptual match in Ch 33 surfaces alongside exact Ch 16 on John 14:6
     res_j14 = idx.search("John 14:6", limit=5)
     assert {r.chapter for r in res_j14["results"][:2]} == {16, 33}
 
-    # Match-type filtering works cleanly
+    # Match-type filtering works cleanly (splitting merged clusters by filter)
     res_exact_only = idx.search("Mark 9:5", limit=10, match_type="exact")
     assert all(r.match_type == "exact" for r in res_exact_only["results"])
     assert len(res_exact_only["results"]) >= 2
     res_conc_only = idx.search("Mark 9:5", limit=10, match_type="conceptual")
     assert all(r.match_type == "conceptual" for r in res_conc_only["results"])
     assert res_conc_only["results"][0].pid == "23:p3"
+
+    # Close body paragraphs cluster into ranges (when >3 segments) or comma lists (<=3 segments)
+    res_3ne = idx.search("3 Nephi 12:1", limit=10)
+    ch17_hits = [r for r in res_3ne["results"] if r.chapter == 17]
+    assert len(ch17_hits) == 1
+    assert ch17_hits[0].paragraph_range == "p1–p2"
+    assert ch17_hits[0].url.endswith("chapter-17?lang=eng&id=p1-p2#p1")
+    # Ch 39 p8, p11, p14, p17 (4 non-consecutive segments > 3 limit) collapse to range p8–p17; p27 stays separate
+    ch39_ranges = [r.paragraph_range for r in res_3ne["results"] if r.chapter == 39]
+    assert ch39_ranges == ["p27", "p8–p17"]
+
+    # Matt 27:12: p19 + p21–p23 (2 segments <= 3) -> comma-separated highlight URL
+    res_m27 = idx.search("Matt 27:12", limit=10)
+    assert res_m27["results"][0].chapter == 34
+    assert res_m27["results"][0].paragraph_range == "p19, p21–p23"
+    assert res_m27["results"][0].url.endswith("chapter-34?lang=eng&id=p19%2Cp21-p23#p19")
+
+    # Luke 15:11: p9, p12, p14–p15 (3 segments <= 3)
+    res_l15 = idx.search("Luke 15:11", limit=10)
+    assert res_l15["results"][0].chapter == 27
+    assert res_l15["results"][0].paragraph_range == "p9, p12, p14–p15"
+    assert res_l15["results"][0].url.endswith("chapter-27?lang=eng&id=p9%2Cp12%2Cp14-p15#p9")
+
+    # Matt 26:39: p33–p35 consecutive exact + conceptual hybrid range
+    res_m26 = idx.search("Matt 26:39", limit=10)
+    assert res_m26["results"][0].chapter == 33
+    assert res_m26["results"][0].paragraph_range == "p33–p35"
+    assert set(res_m26["results"][0].merged_match_types or []) == {"exact", "conceptual"}
 
 
 

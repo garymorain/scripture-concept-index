@@ -807,6 +807,117 @@
       }[c]));
     }
 
+    function pNum(p) {
+      return /^p\d+$/.test(p) ? parseInt(p.slice(1), 10) : 0;
+    }
+
+    function formatParagraphCluster(pNums, maxListedSegments = 3) {
+      const segs = [];
+      let start = pNums[0], prev = pNums[0];
+      for (let i = 1; i < pNums.length; i++) {
+        const n = pNums[i];
+        if (n === prev + 1) {
+          prev = n;
+        } else {
+          segs.push([start, prev]);
+          start = prev = n;
+        }
+      }
+      segs.push([start, prev]);
+
+      const anchorPid = `p${pNums[0]}`;
+      if (segs.length > maxListedSegments) {
+        const lo = pNums[0], hi = pNums[pNums.length - 1];
+        return { display: `p${lo}–p${hi}`, urlSpec: `p${lo}-p${hi}`, anchorPid };
+      }
+      const display = segs.map(([a, b]) => (a === b ? `p${a}` : `p${a}–p${b}`)).join(", ");
+      const urlSpec = segs.map(([a, b]) => (a === b ? `p${a}` : `p${a}-p${b}`)).join("%2C");
+      return { display, urlSpec, anchorPid };
+    }
+
+    function mergeAdjacentBodyResults(results, maxGap = 3, maxSpan = 10, maxListedSegments = 3) {
+      if (results.length <= 1) return results;
+      const bodyByCh = new Map();
+      const finalRanked = [];
+
+      results.forEach((r, idx) => {
+        if (r.section === "body" && pNum(r.p) > 0) {
+          if (!bodyByCh.has(r.ch)) bodyByCh.set(r.ch, []);
+          bodyByCh.get(r.ch).push({ idx, r });
+        } else {
+          finalRanked.push({ idx, r });
+        }
+      });
+
+      for (const [chNum, items] of bodyByCh.entries()) {
+        items.sort((a, b) => pNum(a.r.p) - pNum(b.r.p));
+        const clusters = [];
+        for (const item of items) {
+          const curNum = pNum(item.r.p);
+          if (clusters.length) {
+            const cur = clusters[clusters.length - 1];
+            const prevR = cur[cur.length - 1].r;
+            const prevNum = pNum(prevR.p);
+            const firstNum = pNum(cur[0].r.p);
+            const gap = curNum - prevNum;
+            const span = curNum - firstNum;
+            const sameHeading = !prevR.heading || !item.r.heading || prevR.heading === item.r.heading;
+            if (gap <= maxGap && span <= maxSpan && (gap === 1 || sameHeading)) {
+              cur.push(item);
+              continue;
+            }
+          }
+          clusters.push([item]);
+        }
+
+        for (const run of clusters) {
+          if (run.length === 1) {
+            finalRanked.push(run[0]);
+            continue;
+          }
+          const bestEntry = run.reduce((a, b) => (a.idx < b.idx ? a : b));
+          const best = bestEntry.r;
+          const pNums = run.map(x => pNum(x.r.p));
+          const { display, urlSpec, anchorPid } = formatParagraphCluster(pNums, maxListedSegments);
+          const chMeta = INDEX.chapters[String(chNum)];
+          const heading = best.heading || (run.find(x => x.r.heading)?.r.heading || "");
+
+          const exactItems = run.map(x => x.r).filter(r => r.matchType === "exact");
+          const concItems = run.map(x => x.r).filter(r => r.matchType === "conceptual");
+          const mergedTypes = [];
+          if (exactItems.length) mergedTypes.push("exact");
+          if (concItems.length) mergedTypes.push("conceptual");
+
+          const citations = [...new Set(exactItems.map(r => r.cite).filter(Boolean))];
+          const bestConcScore = concItems.length
+            ? Math.max(...concItems.map(r => (typeof r.score === "number" ? r.score : 0)))
+            : null;
+          const primaryExact = exactItems.length
+            ? [...exactItems].sort((a, b) => ((a.isChFallback ? 1 : 0) - (b.isChFallback ? 1 : 0)) || ((a.span || 999) - (b.span || 999)))[0]
+            : null;
+
+          finalRanked.push({
+            idx: bestEntry.idx,
+            r: {
+              ...best,
+              pRange: display,
+              heading,
+              url: `${INDEX.meta.base_url}/${chMeta.slug}?lang=eng&id=${urlSpec}#${anchorPid}`,
+              cite: citations.length ? citations.join("; ") : best.cite,
+              origin: primaryExact ? primaryExact.origin : best.origin,
+              span: primaryExact ? primaryExact.span : best.span,
+              isChFallback: exactItems.length && !concItems.length ? exactItems.every(r => r.isChFallback) : false,
+              mergedMatchTypes: mergedTypes,
+              conceptualScore: bestConcScore
+            }
+          });
+        }
+      }
+
+      finalRanked.sort((a, b) => a.idx - b.idx);
+      return finalRanked.map(x => x.r);
+    }
+
     function renderResults() {
       const container = document.getElementById("results");
       const toolbar = document.getElementById("toolbar");
@@ -824,11 +935,12 @@
         return;
       }
 
-      const filtered = LAST_RESPONSE.results.filter(r => {
+      const filteredRaw = LAST_RESPONSE.results.filter(r => {
         const secOk = ACTIVE_FILTER === "all" ? true : r.section === ACTIVE_FILTER;
         const matchOk = ACTIVE_MATCH_FILTER === "all" ? true : r.matchType === ACTIVE_MATCH_FILTER;
         return secOk && matchOk;
       });
+      const filtered = mergeAdjacentBodyResults(filteredRaw);
 
       toolbar.style.display = "flex";
       const keyLabel = LAST_RESPONSE.keys.length <= 4
@@ -837,7 +949,8 @@
       const exactCount = LAST_RESPONSE.results.filter(r => r.matchType === "exact").length;
       const concCount = LAST_RESPONSE.results.filter(r => r.matchType === "conceptual").length;
       const breakdown = concCount > 0 ? ` (${exactCount} exact · ${concCount} conceptual)` : "";
-      statusText.textContent = `${filtered.length} match${filtered.length === 1 ? "" : "es"} for ${keyLabel}${breakdown}`;
+      const groupedNote = filtered.length < filteredRaw.length ? ` · grouped into ${filtered.length} passage${filtered.length === 1 ? "" : "s"}` : "";
+      statusText.textContent = `${filteredRaw.length} match${filteredRaw.length === 1 ? "" : "es"} for ${keyLabel}${breakdown}${groupedNote}`;
 
       if (!filtered.length) {
         container.innerHTML = `<div class="notice">No matches in this filter. Try switching to <strong>All</strong>.</div>`;
@@ -845,23 +958,38 @@
       }
 
       container.innerHTML = filtered.slice(0, 25).map(r => {
-        let primaryBadge, secBadge, citeLine;
-        if (r.matchType === "conceptual") {
-          const pct = Math.round((r.score || 0) * 100);
-          primaryBadge = `<span class="badge badge-conceptual">Conceptual · ${pct}%</span>`;
-          secBadge = r.section === "notes"
-            ? `<span class="badge badge-notes">Notes to Chapter</span>`
-            : `<span class="badge badge-muted">Body</span>`;
-          citeLine = `Conceptual similarity (<strong>${pct}%</strong>) · No direct citation`;
-        } else {
-          primaryBadge = r.isChFallback
+        const pLabel = r.pRange || r.p;
+        const mTypes = r.mergedMatchTypes || [r.matchType];
+        const hasExact = mTypes.includes("exact");
+        const hasConc = mTypes.includes("conceptual");
+
+        let badgesHtml, citeLine;
+        if (hasExact && hasConc) {
+          const pct = Math.round((r.conceptualScore ?? r.score ?? 0) * 100);
+          const exBadge = r.isChFallback
             ? `<span class="badge badge-muted">Chapter ref</span>`
             : (r.span === 1
                 ? `<span class="badge badge-pinpoint">Pinpoint</span>`
                 : `<span class="badge badge-range">Range (${r.span}v)</span>`);
-          secBadge = r.section === "notes"
+          badgesHtml = `${exBadge}<span class="badge badge-conceptual">Conceptual · ${pct}%</span>`;
+          citeLine = `Cited as: <strong>${escapeHtml(r.cite)}</strong> · Exact + conceptual match (<strong>${pct}%</strong>)`;
+        } else if (hasConc) {
+          const pct = Math.round((r.conceptualScore ?? r.score ?? 0) * 100);
+          const secBadge = r.section === "notes"
+            ? `<span class="badge badge-notes">Notes to Chapter</span>`
+            : `<span class="badge badge-muted">Body</span>`;
+          badgesHtml = `<span class="badge badge-conceptual">Conceptual · ${pct}%</span>${secBadge}`;
+          citeLine = `Conceptual similarity (<strong>${pct}%</strong>) · No direct citation`;
+        } else {
+          const primaryBadge = r.isChFallback
+            ? `<span class="badge badge-muted">Chapter ref</span>`
+            : (r.span === 1
+                ? `<span class="badge badge-pinpoint">Pinpoint</span>`
+                : `<span class="badge badge-range">Range (${r.span}v)</span>`);
+          const secBadge = r.section === "notes"
             ? `<span class="badge badge-notes">Notes to Chapter</span>`
             : `<span class="badge badge-muted">${escapeHtml(ORIGIN_LABELS[r.origin] || r.origin)}</span>`;
+          badgesHtml = `${primaryBadge}${secBadge}`;
           citeLine = `Cited as: <strong>${escapeHtml(r.cite)}</strong> · Exact citation`;
         }
 
@@ -869,15 +997,15 @@
           <article class="result-card">
             <div class="card-top">
               <a class="chapter-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">
-                Chapter ${r.ch}: ${escapeHtml(r.chTitle)} (${escapeHtml(r.p)})
+                Chapter ${r.ch}: ${escapeHtml(r.chTitle)} (${escapeHtml(pLabel)})
               </a>
-              <div class="badges">${primaryBadge}${secBadge}</div>
+              <div class="badges">${badgesHtml}</div>
             </div>
             ${r.heading ? `<div class="heading-line">${escapeHtml(r.heading)}</div>` : ""}
             <div class="cite-line">${citeLine}</div>
             <p class="snippet">${escapeHtml(r.snippet)}</p>
             <div class="card-footer">
-              <span class="badge badge-muted">${escapeHtml(r.p)}</span>
+              <span class="badge badge-muted">${escapeHtml(pLabel)}</span>
               <a class="open-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">
                 Open in Gospel Library ↗
               </a>

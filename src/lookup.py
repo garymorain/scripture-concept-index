@@ -38,6 +38,20 @@ class LookupResult:
     matched_keys: list[str]
     is_chapter_fallback: bool = False
     score: float | None = None
+    paragraph_ids: list[str] | None = None
+    paragraph_range: str = ""
+    merged_match_types: list[str] | None = None
+    conceptual_score: float | None = None
+
+    def __post_init__(self) -> None:
+        if self.paragraph_ids is None:
+            self.paragraph_ids = [self.paragraph_id]
+        if not self.paragraph_range:
+            self.paragraph_range = self.paragraph_id
+        if self.merged_match_types is None:
+            self.merged_match_types = [self.match_type]
+        if self.conceptual_score is None and self.match_type == "conceptual":
+            self.conceptual_score = self.score
 
 
 class JTCIndex:
@@ -55,9 +69,167 @@ class JTCIndex:
     def load(cls, path: Path = DEFAULT_INDEX_PATH) -> "JTCIndex":
         return cls(json.loads(path.read_text(encoding="utf-8")))
 
-    def build_url(self, chapter: int, paragraph_id: str) -> str:
+    def build_url(
+        self,
+        chapter: int,
+        paragraph_id: str,
+        end_paragraph_id: str | None = None,
+        id_spec: str | None = None,
+    ) -> str:
         slug = self.chapters[str(chapter)]["slug"]
+        if id_spec:
+            return f"{self.base_url}/{slug}?lang=eng&id={id_spec}#{paragraph_id}"
+        if end_paragraph_id and end_paragraph_id != paragraph_id:
+            return f"{self.base_url}/{slug}?lang=eng&id={paragraph_id}-{end_paragraph_id}#{paragraph_id}"
         return f"{self.base_url}/{slug}?lang=eng&id={paragraph_id}#{paragraph_id}"
+
+    @staticmethod
+    def _p_num(paragraph_id: str) -> int:
+        return int(paragraph_id[1:]) if paragraph_id.startswith("p") and paragraph_id[1:].isdigit() else 0
+
+    @staticmethod
+    def _format_paragraph_cluster(
+        p_nums: list[int],
+        *,
+        max_listed_segments: int = 3,
+    ) -> tuple[str, str, str]:
+        """Format sorted paragraph numbers into (display_label, url_id_spec, anchor_pid).
+
+        Compresses consecutive runs (e.g. p21–p23), lists up to max_listed_segments
+        comma-separated segments (e.g. 'p19, p21–p23' -> id=p19%2Cp21-p23#p19),
+        and collapses into a full range (e.g. 'p8–p17') when more segments occur.
+        """
+        segs: list[tuple[int, int]] = []
+        start = prev = p_nums[0]
+        for n in p_nums[1:]:
+            if n == prev + 1:
+                prev = n
+            else:
+                segs.append((start, prev))
+                start = prev = n
+        segs.append((start, prev))
+
+        first_pid = f"p{p_nums[0]}"
+        if len(segs) > max_listed_segments:
+            lo, hi = p_nums[0], p_nums[-1]
+            return f"p{lo}–p{hi}", f"p{lo}-p{hi}", first_pid
+
+        disp = ", ".join(f"p{a}" if a == b else f"p{a}–p{b}" for a, b in segs)
+        url_spec = "%2C".join(f"p{a}" if a == b else f"p{a}-p{b}" for a, b in segs)
+        return disp, url_spec, first_pid
+
+    def _merge_adjacent_body_results(
+        self,
+        results: list[LookupResult],
+        *,
+        max_gap: int = 3,
+        max_span: int = 10,
+        max_listed_segments: int = 3,
+    ) -> list[LookupResult]:
+        """Cluster nearby body paragraphs in the same chapter into concise passage cards.
+
+        Close-paragraph rules:
+        - Same chapter, both in section == 'body' (Notes-to-Chapter are never merged)
+        - Gap between consecutive matched paragraphs <= max_gap (default 3 -> up to 2 skipped)
+        - Total cluster span (last - first) <= max_span (default 10)
+        - When gap > 1, subheadings must match (unless one heading is empty)
+        - Up to max_listed_segments (default 3) segments are listed ('p11, p14, p17' or
+          'p19, p21–p23'); beyond that, collapses cleanly to a range ('p8–p17').
+        """
+        if len(results) <= 1:
+            return results
+
+        indexed = list(enumerate(results))
+        body_by_ch: dict[int, list[tuple[int, LookupResult]]] = {}
+        final_ranked: list[tuple[int, LookupResult]] = []
+
+        for orig_rank, r in indexed:
+            if r.section == "body" and self._p_num(r.paragraph_id) > 0:
+                body_by_ch.setdefault(r.chapter, []).append((orig_rank, r))
+            else:
+                final_ranked.append((orig_rank, r))
+
+        for ch_num, items in body_by_ch.items():
+            items.sort(key=lambda pair: self._p_num(pair[1].paragraph_id))
+            clusters: list[list[tuple[int, LookupResult]]] = []
+            for pair in items:
+                p_n = self._p_num(pair[1].paragraph_id)
+                if clusters:
+                    cur = clusters[-1]
+                    prev_r = cur[-1][1]
+                    prev_n = self._p_num(prev_r.paragraph_id)
+                    first_n = self._p_num(cur[0][1].paragraph_id)
+                    gap = p_n - prev_n
+                    span = p_n - first_n
+                    same_heading = (
+                        not prev_r.heading
+                        or not pair[1].heading
+                        or prev_r.heading == pair[1].heading
+                    )
+                    if gap <= max_gap and span <= max_span and (gap == 1 or same_heading):
+                        cur.append(pair)
+                        continue
+                clusters.append([pair])
+
+            for run in clusters:
+                if len(run) == 1:
+                    final_ranked.append(run[0])
+                    continue
+
+                best_rank, best = min(run, key=lambda pair: pair[0])
+                p_nums = [self._p_num(r.paragraph_id) for _, r in run]
+                p_ids = [r.paragraph_id for _, r in run]
+                p_range, url_spec, anchor_pid = self._format_paragraph_cluster(
+                    p_nums,
+                    max_listed_segments=max_listed_segments,
+                )
+
+                heading = best.heading or next((r.heading for _, r in run if r.heading), "")
+                exact_items = [r for _, r in run if r.match_type == "exact"]
+                conc_items = [r for _, r in run if r.match_type == "conceptual"]
+
+                merged_types: list[str] = []
+                if exact_items:
+                    merged_types.append("exact")
+                if conc_items:
+                    merged_types.append("conceptual")
+
+                citations = list(dict.fromkeys(r.citation for r in exact_items if r.citation))
+                merged_keys = list(dict.fromkeys(k for _, r in run for k in r.matched_keys))
+                best_conc_score = max(
+                    (r.score for r in conc_items if r.score is not None),
+                    default=None,
+                )
+                primary_exact = min(
+                    exact_items,
+                    key=lambda r: (1 if r.is_chapter_fallback else 0, r.span or 999),
+                ) if exact_items else None
+
+                merged = LookupResult(
+                    pid=best.pid,
+                    chapter=ch_num,
+                    chapter_title=best.chapter_title,
+                    paragraph_id=best.paragraph_id,
+                    section="body",
+                    heading=heading,
+                    snippet=best.snippet,
+                    url=self.build_url(ch_num, anchor_pid, id_spec=url_spec),
+                    match_type=best.match_type,
+                    citation="; ".join(citations) if citations else best.citation,
+                    origin=primary_exact.origin if primary_exact else best.origin,
+                    span=primary_exact.span if primary_exact else best.span,
+                    matched_keys=merged_keys,
+                    is_chapter_fallback=all(r.is_chapter_fallback for r in exact_items) if exact_items and not conc_items else False,
+                    score=best.score,
+                    paragraph_ids=p_ids,
+                    paragraph_range=p_range,
+                    merged_match_types=merged_types,
+                    conceptual_score=best_conc_score,
+                )
+                final_ranked.append((best_rank, merged))
+
+        final_ranked.sort(key=lambda pair: pair[0])
+        return [r for _, r in final_ranked]
 
     def search(self, query: str, limit: int = 10, match_type: str = "all") -> dict:
         """Query the index using a verse, range, chapter, or Gospel Library share snippet.
@@ -220,7 +392,8 @@ class JTCIndex:
                 p_num,
             )
 
-        sorted_items = sorted(agg.items(), key=sort_key)[:limit]
+        candidate_cap = max(limit * 3, 25)
+        sorted_items = sorted(agg.items(), key=sort_key)[:candidate_cap]
         results: list[LookupResult] = []
         for pid, info in sorted_items:
             p = self.paragraphs[pid]
@@ -247,6 +420,8 @@ class JTCIndex:
                     score=hit.get("score"),
                 )
             )
+
+        results = self._merge_adjacent_body_results(results)[:limit]
 
         return {
             "query": query,
@@ -294,10 +469,22 @@ def main() -> None:
     print(f"Top {len(resp['results'])} match(es) in Jesus the Christ:\n")
 
     for rank, r in enumerate(resp["results"], 1):
-        if r.match_type == "conceptual":
-            pct = f"{round((r.score or 0.0) * 100)}%"
+        p_label = r.paragraph_range or r.paragraph_id
+        m_types = r.merged_match_types or [r.match_type]
+        has_exact = "exact" in m_types
+        has_conc = "conceptual" in m_types
+
+        if has_exact and has_conc:
+            pct = f"{round((r.conceptual_score or r.score or 0.0) * 100)}%"
+            ex_badge = "Pinpoint" if r.span == 1 else f"Range ({r.span}v)"
+            print(f"{rank}. Chapter {r.chapter}: {r.chapter_title} ({p_label})  [{ex_badge} + Conceptual · {pct} · Body]")
+            if r.heading:
+                print(f"   Section: {r.heading}")
+            print(f"   Cited:   {r.citation} · plus conceptual match ({pct})")
+        elif has_conc:
+            pct = f"{round((r.conceptual_score or r.score or 0.0) * 100)}%"
             sec = "Notes to Chapter" if r.section == "notes" else "Body"
-            print(f"{rank}. Chapter {r.chapter}: {r.chapter_title} ({r.paragraph_id})  [Conceptual · {pct} · {sec}]")
+            print(f"{rank}. Chapter {r.chapter}: {r.chapter_title} ({p_label})  [Conceptual · {pct} · {sec}]")
             if r.heading:
                 print(f"   Section: {r.heading}")
             print(f"   Match:   Conceptual similarity ({pct}) — no direct citation")
@@ -306,7 +493,7 @@ def main() -> None:
                 "Pinpoint" if r.span == 1 else f"Range ({r.span}v)"
             )
             sec = "Notes to Chapter" if r.section == "notes" else ORIGIN_LABELS.get(r.origin, r.origin)
-            print(f"{rank}. Chapter {r.chapter}: {r.chapter_title} ({r.paragraph_id})  [{badge} · {sec}]")
+            print(f"{rank}. Chapter {r.chapter}: {r.chapter_title} ({p_label})  [{badge} · {sec}]")
             if r.heading:
                 print(f"   Section: {r.heading}")
             print(f"   Cited:   {r.citation}")
