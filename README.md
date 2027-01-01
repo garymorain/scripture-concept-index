@@ -1,52 +1,70 @@
 # Scripture Concept Index
 
-Personal study tool mapping scripture verses (four KJV Gospels, **3 Nephi 11–30**, and **Joseph Smith—Matthew 1**—and, in Phase 3, arbitrary phrases from any Bible translation or General Conference talk) to chapters and paragraphs in *Jesus the Christ* with direct `churchofjesuschrist.org` paragraph deep links (`?lang=eng&id=pN#pN`).
+Personal study tool mapping scripture verses (four KJV Gospels, **3 Nephi 11–30**, and **Joseph Smith—Matthew 1**), modern Bible translations (NIV/ESV), and plain-English questions to chapters and paragraphs in *Jesus the Christ* with direct `churchofjesuschrist.org` paragraph deep links (`?lang=eng&id=pN#pN`, ranges `p1-p2`, and multi-paragraph highlights `p19%2Cp21-p23`).
 
-## Phase 2 — Static Hybrid Concept Index (Complete)
+## Status — Phases 1–3 Complete
 
-- **Hybrid Retrieval:** Combines Phase 1 exact regex/href citations with Phase 2 `gemini-embedding-001` (`768`-dim, L2-normalized, `RETRIEVAL_DOCUMENT` vs. `RETRIEVAL_QUERY`) semantic similarity using unified hybrid score re-ranking and a calibrated `0.685` confidence threshold.
-- **Coverage (4,363 supported verses):** **98.2% hybrid coverage** (4,286 / 4,363 verses; 86.0% exact + 12.2% conceptual-only, with 77 weakest/unrelated verses cleanly abstaining) across **1,218** *Jesus the Christ* paragraphs (42 chapters):
-  - Gospels: Matt 98.6%, Mark 99.9%, Luke 98.3%, John 99.1%
-  - 3 Nephi 11–30: 93.8% (up from 57.8% exact)
-  - Joseph Smith—Matthew 1: 100.0% (up from 5.5% exact)
-- **Accuracy (`eval/golden_set.json`, Phase ≤ 2, 78 queries):** **100.0% Recall@3** (67/67), **0.968 MRR**, **100.0% abstention accuracy** (11/11).
-- **Index bundle:** `data/index/jtc_index.json` (~1.60 MB uncompressed, ~207 KB gzipped; zero backend, network-first offline-capable PWA with 500 ms cache fallback).
+- **Phase 1 & 2 (Static Hybrid Index — Zero Backend, Offline-Ready PWA):**
+  - Combines exact regex/href citations with `gemini-embedding-001` (`768`-dim, L2-normalized) semantic similarity using unified hybrid score re-ranking (`min_score = 0.685`) and close-paragraph passage clustering.
+  - **Coverage (4,363 supported verses):** **98.2% hybrid coverage** (4,286 / 4,363 verses; Matt 98.6%, Mark 99.9%, Luke 98.3%, John 99.1%, 3 Nephi 11–30 93.8%, JS—M 1 100.0%) across **1,218** *Jesus the Christ* paragraphs.
+  - **Bundle size:** `data/index/jtc_index.json` (~1.60 MB uncompressed, **~207 KB gzipped**; 500 ms network-first cache check + offline fallback).
+- **Phase 3 (Live Semantic Search — Google Cloud Run Function):**
+  - **Local-first routing:** All supported scripture references always resolve locally (0 ms, \$0, works offline). Free-text queries (NIV/ESV quotes, plain-English questions, talks) call the lightweight Python Cloud Run Function (`api/main.py`) holding all **1,626** *Jesus the Christ* embeddings (`2.38 MB` `float16`) in memory (`min_score = 0.62`, strict CORS, per-IP rate limiting, optional `X-Study-Token`).
+  - **Accuracy (`eval/golden_set.json`, Phases 1–3, 95 queries):** **100.0% Recall@3** (79/79), **0.973 MRR**, **100.0% abstention accuracy** (16/16).
 
 ## Quick Start
 
 ```bash
-# 1. Fetch & cache Jesus the Christ HTML + 110 scripture chapters into data/raw/ (gitignored)
+# 1. Fetch & parse Jesus the Christ + 110 scripture chapters (gitignored data/raw/)
 .venv/bin/python src/fetch_jtc.py
 .venv/bin/python src/fetch_scriptures.py
 .venv/bin/python src/parse_scriptures.py
 
-# 2. Embed all 1,626 JTC paragraphs & 4,363 verses with gemini-embedding-001 (requires GEMINI_API_KEY in .env or ~/.env)
+# 2. Embed 1,626 JTC paragraphs & 4,363 verses with gemini-embedding-001 (needs GEMINI_API_KEY)
 .venv/bin/python src/embed_corpus.py
 
-# 3. Build hybrid data/index/jtc_index.json (pass --phase1-only for exact-only mode)
+# 3. Build Phase 2 static hybrid index + Phase 3 Cloud Run serving bundle (api/data/)
 .venv/bin/python src/build_index.py
+.venv/bin/python src/export_phase3_bundle.py
 
-# 4. Verify schema, verse bounds, conceptual scores, and every pN paragraph anchor
+# 4. Verify integrity, run tests, & evaluate Phases 1–3 golden set
 .venv/bin/python src/verify_index.py
-# Optional live HTTP check against churchofjesuschrist.org:
-.venv/bin/python src/verify_index.py --live-sample 10
-
-# 5. Run unit tests, threshold calibration, & golden set evaluation
 .venv/bin/pytest -v
-.venv/bin/python eval/evaluate.py --max-phase 2
-.venv/bin/python eval/calibrate_phase2.py
+.venv/bin/python eval/evaluate.py --max-phase 3
 ```
 
-## Lookup via CLI or Web UI
+## Run Locally (PWA + Phase 3 Cloud Run Function)
 
 ```bash
-# CLI lookup (single verse, range, chapter, or Gospel Library share snippet)
-.venv/bin/python src/lookup.py "Matthew 5:3-12"
-.venv/bin/python src/lookup.py "Matt 27:12"            # Unindexed in Phase 1 -> conceptual matches
-.venv/bin/python src/lookup.py "John 3:16" --match-type conceptual
-.venv/bin/python src/lookup.py "JS-M 1:13"
+# Terminal 1: Local Cloud Run Function on http://127.0.0.1:8080
+.venv/bin/functions-framework --source api/main.py --target search --host 127.0.0.1 --port 8080
 
-# Standalone HTML/JS web UI / installable PWA (works on Mac, Windows, and Pixel)
-.venv/bin/python -m http.server 8000
-# Then open http://localhost:8000/web/
+# Terminal 2: Static PWA on http://127.0.0.1:8421/web/ (auto-connects to localhost:8080)
+.venv/bin/python -m http.server 8421 --bind 127.0.0.1
+
+# CLI lookup (add --semantic for live Phase 3 free-text fallback)
+.venv/bin/python src/lookup.py "Mark 9:5"
+.venv/bin/python src/lookup.py --semantic "Why did Jesus speak in parables to the crowds?"
 ```
+
+## Deploy Phase 3 to Google Cloud Run Functions
+
+```bash
+# 1. Ensure api/data/ bundle is freshly exported
+.venv/bin/python src/export_phase3_bundle.py
+
+# 2. Deploy Cloud Run Function (Gen 2) from api/ (no local Docker required)
+gcloud run deploy jtc-semantic-search \
+  --source api \
+  --function search \
+  --base-image python313 \
+  --region us-central1 \
+  --memory 512Mi \
+  --min-instances 0 \
+  --max-instances 3 \
+  --allow-unauthenticated \
+  --set-env-vars ALLOWED_ORIGINS=https://garymorain.github.io \
+  --set-secrets GEMINI_API_KEY=GEMINI_API_KEY:latest
+```
+
+Then paste the deployed `https://jtc-semantic-search-....run.app` URL into `DEFAULT_SEMANTIC_API_URL` in `web/index.html` (or configure it via the **API** button in the web UI).

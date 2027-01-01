@@ -540,6 +540,19 @@ def extract_citations_from_text(
     return citations
 
 
+# Matches a bare scripture citation (any Bible/BoM/D&C/PGP book + chapter[:verse]) with no prose text
+_BARE_SCRIPTURE_REF_RE = re.compile(
+    r"^\s*(?:(?:[1234]|1st|2nd|3rd|4th|I{1,3}|IV|First|Second|Third|Fourth)\s+)?"
+    r"[A-Za-z][A-Za-z.\-\u2013\u2014&\s]{1,36}\s+"
+    r"\d+(?:\s*:\s*\d+(?:\s*[-\u2013\u2014,;\s]+\d+(?:\s*:\s*\d+)?)*|\s*[-\u2013\u2014]\s*\d+)?\s*$",
+)
+
+
+def is_bare_scripture_reference(query: str) -> bool:
+    """Return True if query looks like a bare 'Book Ch:V' reference with no prose text."""
+    return bool(_BARE_SCRIPTURE_REF_RE.fullmatch(query.strip()))
+
+
 def parse_user_query(query: str) -> list[Citation]:
     """Parse a user query or pasted Gospel Library share text (case-insensitive)."""
     citations = extract_citations_from_text(

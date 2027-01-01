@@ -65,6 +65,11 @@
     {"id": "n09", "category": "out_of_scope", "min_phase": 1, "query": "What is the best sourdough bread recipe?", "expected_chapters": [], "abstain": true, "notes": "Completely unrelated natural language query"},
     {"id": "n10", "category": "out_of_scope", "min_phase": 1, "query": "How do I configure nginx reverse proxy?", "expected_chapters": [], "abstain": true, "notes": "Unrelated technical query"},
     {"id": "n11", "category": "out_of_scope", "min_phase": 1, "query": "3 Nephi 11:48", "expected_chapters": [], "abstain": true, "notes": "Invalid verse (3 Nephi 11 has 41 verses)"},
+    {"id": "n12", "category": "out_of_scope", "min_phase": 3, "query": "What is the capital city of France?", "expected_chapters": [], "abstain": true, "notes": "Unrelated geography question"},
+    {"id": "n13", "category": "out_of_scope", "min_phase": 3, "query": "How do I change a flat tire on a Honda Civic?", "expected_chapters": [], "abstain": true, "notes": "Unrelated automotive question"},
+    {"id": "n14", "category": "out_of_scope", "min_phase": 3, "query": "Explain quantum entanglement in particle physics.", "expected_chapters": [], "abstain": true, "notes": "Unrelated science question"},
+    {"id": "n15", "category": "out_of_scope", "min_phase": 3, "query": "Best hiking trails in Zion National Park during October", "expected_chapters": [], "abstain": true, "notes": "Unrelated travel query with 'Zion' lexical trap"},
+    {"id": "n16", "category": "out_of_scope", "min_phase": 3, "query": "How to train a golden retriever puppy to stop chewing shoes", "expected_chapters": [], "abstain": true, "notes": "Unrelated pet query"},
 
     {"id": "p01", "category": "cross_gospel_parallel", "min_phase": 2, "query": "Matt 27:12", "expected_chapters": [34], "abstain": false, "notes": "Jesus silent before Pilate (unindexed directly in Phase 1)"},
     {"id": "p02", "category": "cross_gospel_parallel", "min_phase": 2, "query": "Mark 14:60", "expected_chapters": [34], "abstain": false, "notes": "High priest questioning Jesus (unindexed directly in Phase 1)"},
@@ -84,6 +89,15 @@
     {"id": "p16", "category": "cross_gospel_parallel", "min_phase": 2, "query": "JS-M 1:40", "expected_chapters": [32, 42], "abstain": false, "notes": "Of that day and hour knoweth no man (unindexed directly in Phase 1)"},
     {"id": "m01", "category": "modern_phrasing", "min_phase": 3, "query": "Do not let your hearts be troubled. You believe in God; believe also in me.", "expected_chapters": [33], "abstain": false, "notes": "NIV phrasing of John 14:1"},
     {"id": "m02", "category": "modern_phrasing", "min_phase": 3, "query": "Why did Jesus speak in parables to the crowds?", "expected_chapters": [19], "abstain": false, "notes": "Plain-English conceptual question"},
-    {"id": "m03", "category": "modern_phrasing", "min_phase": 3, "query": "The Good Shepherd lays down his life for the sheep.", "expected_chapters": [28], "abstain": false, "notes": "Modern phrasing of John 10:11"}
+    {"id": "m03", "category": "modern_phrasing", "min_phase": 3, "query": "The Good Shepherd lays down his life for the sheep.", "expected_chapters": [25, 28], "abstain": false, "notes": "Modern phrasing of John 10:11 (Good Shepherd discourse in Ch 25)"},
+    {"id": "m04", "category": "modern_phrasing", "min_phase": 3, "query": "Why did Jesus have to be baptized by John if he was completely sinless?", "expected_chapters": [10], "abstain": false, "notes": "Plain-English question on baptism of Jesus"},
+    {"id": "m05", "category": "modern_phrasing", "min_phase": 3, "query": "What did Christ do in the spirit world between his death on the cross and his resurrection?", "expected_chapters": [36], "abstain": false, "notes": "Plain-English question on Ch 36 Realm of Disembodied Spirits"},
+    {"id": "m06", "category": "modern_phrasing", "min_phase": 3, "query": "Blessed are those who hunger and thirst for righteousness, for they will be filled.", "expected_chapters": [17], "abstain": false, "notes": "NIV phrasing of Matt 5:6"},
+    {"id": "m07", "category": "modern_phrasing", "min_phase": 3, "query": "You must be born again of water and the Spirit to enter the kingdom of God.", "expected_chapters": [12], "abstain": false, "notes": "Modern phrasing of Nicodemus conversation (John 3:5)"},
+    {"id": "m08", "category": "modern_phrasing", "min_phase": 3, "query": "Who appeared with Jesus on the Mount of Transfiguration and why did Peter suggest building three shelters?", "expected_chapters": [23], "abstain": false, "notes": "Plain-English question on Transfiguration"},
+    {"id": "m09", "category": "modern_phrasing", "min_phase": 3, "query": "Father, if you are willing, take this cup from me; yet not my will, but yours be done.", "expected_chapters": [33], "abstain": false, "notes": "NIV phrasing of Luke 22:42 (Gethsemane)"},
+    {"id": "m10", "category": "modern_phrasing", "min_phase": 3, "query": "A Samaritan traveler had compassion on the wounded man and bandaged his wounds with oil and wine.", "expected_chapters": [26], "abstain": false, "notes": "Modern paraphrase of Parable of the Good Samaritan"},
+    {"id": "m11", "category": "modern_phrasing", "min_phase": 3, "query": "Why did Jesus drive the money changers out of the temple?", "expected_chapters": [12, 30], "abstain": false, "notes": "Plain-English question on cleansing the temple"},
+    {"id": "m12", "category": "modern_phrasing", "min_phase": 3, "query": "How did Christ minister to the Nephites in the Americas after his resurrection?", "expected_chapters": [39], "abstain": false, "notes": "Plain-English question on Ch 39"}
   ]
 }

@@ -81,9 +81,67 @@
       gap: 12px;
     }
 
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 2px;
+    }
+
     #installBtn {
       display: none;
-      margin-top: 2px;
+    }
+
+    .settings-panel {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .settings-panel.open {
+      display: block;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .settings-grid label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .settings-grid input[type="url"],
+    .settings-grid input[type="password"] {
+      width: 100%;
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .settings-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .badge-live {
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
     h1 {
@@ -373,9 +431,12 @@
     <header>
       <div>
         <h1>Scripture Concept Index</h1>
-        <p class="subtitle">Map Gospel, 3 Nephi 11–30 &amp; JS—Matthew verses to chapters &amp; paragraphs in <em>Jesus the Christ</em> (Phase 2 · Hybrid Exact &amp; Conceptual Index)</p>
+        <p class="subtitle">Map scripture verses, modern translations &amp; concepts to chapters and paragraphs in <em>Jesus the Christ</em> (Phase 3 · Hybrid + Live Semantic)</p>
       </div>
-      <button type="button" id="installBtn" class="btn-ghost">Install App</button>
+      <div class="header-actions">
+        <button type="button" id="settingsBtn" class="btn-ghost" title="Configure Phase 3 live semantic search endpoint">API</button>
+        <button type="button" id="installBtn" class="btn-ghost">Install App</button>
+      </div>
     </header>
 
     <section class="search-card">
@@ -383,7 +444,7 @@
         <input
           id="queryInput"
           type="search"
-          placeholder="e.g. Matt 5:3-12, 3 Nephi 12:48, JS-M 1:27, or paste Gospel Library share text"
+          placeholder="Verse (e.g. Mark 9:5), pasted quote (NIV/ESV/talk), or question..."
           autocomplete="off"
           spellcheck="false"
         >
@@ -406,12 +467,31 @@
 
       <div class="chips" aria-label="Example queries">
         <button type="button" class="chip" data-q="Matt 5:3-12">Matt 5:3–12</button>
-        <button type="button" class="chip" data-q="3 Nephi 12:48">3 Ne 12:48</button>
-        <button type="button" class="chip" data-q="JS-M 1:27">JS—M 1:27</button>
+        <button type="button" class="chip" data-q="3 Nephi 12:1">3 Ne 12:1</button>
+        <button type="button" class="chip" data-q="Mark 9:5">Mark 9:5</button>
         <button type="button" class="chip" data-q="Matt 27:12">Matt 27:12</button>
-        <button type="button" class="chip" data-q="Luke 9:25">Luke 9:25</button>
-        <button type="button" class="chip" data-q="John 3:16">John 3:16</button>
-        <button type="button" class="chip" data-q="Matt 26:39">Matt 26:39</button>
+        <button type="button" class="chip" data-q="JS-M 1:27">JS—M 1:27</button>
+        <button type="button" class="chip" data-q="Why did Jesus speak in parables to the crowds?">Why parables?</button>
+        <button type="button" class="chip" data-q="Do not let your hearts be troubled. You believe in God; believe also in me.">NIV John 14:1</button>
+      </div>
+
+      <div id="settingsPanel" class="settings-panel" aria-label="Live semantic search settings">
+        <div><strong>Phase 3 Live Semantic Search Endpoint</strong> (only called for free-text phrases &amp; non-KJV quotes; verse references always run locally)</div>
+        <div class="settings-grid">
+          <div>
+            <label for="apiUrlInput">Cloud Run Function URL</label>
+            <input id="apiUrlInput" type="url" placeholder="https://jtc-semantic-search-...run.app">
+          </div>
+          <div>
+            <label for="apiTokenInput">Optional Access Token (if configured on Cloud Run)</label>
+            <input id="apiTokenInput" type="password" placeholder="Leave blank if public">
+          </div>
+        </div>
+        <div class="settings-actions">
+          <button type="button" id="saveSettingsBtn" class="btn-ghost">Save</button>
+          <button type="button" id="resetSettingsBtn" class="btn-ghost">Reset to default</button>
+          <span id="settingsStatus" style="color: var(--muted);"></span>
+        </div>
       </div>
     </section>
 
@@ -490,11 +570,36 @@
     };
     const ORIGIN_LABELS = { inline: "Inline", footnote: "Footnote", heading_note: "Section heading" };
 
+    const DEFAULT_SEMANTIC_API_URL = (
+      window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
+    ) ? "http://127.0.0.1:8080" : "https://jtc-semantic-search-931540925409.us-central1.run.app";
+
     let INDEX = null;
     let LAST_RESPONSE = null;
     let ACTIVE_FILTER = "all";
     let ACTIVE_MATCH_FILTER = "all";
     let SYNC_PICKER = null;
+    let ACTIVE_REQUEST_ID = 0;
+
+    function getSemanticApiUrl() {
+      try {
+        const stored = localStorage.getItem("jtc_semantic_api_url");
+        if (stored !== null) return stored.trim();
+      } catch (_) {}
+      return DEFAULT_SEMANTIC_API_URL;
+    }
+
+    function getSemanticApiToken() {
+      try {
+        return (localStorage.getItem("jtc_semantic_api_token") || "").trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function isBareScriptureReference(query) {
+      return /^\s*(?:(?:[1234]|1st|2nd|3rd|4th|I{1,3}|IV|First|Second|Third|Fourth)\s+)?[A-Za-z][A-Za-z.\-\u2013\u2014&\s]{1,36}\s+\d+(?:\s*:\s*\d+(?:\s*[-\u2013\u2014,;\s]+\d+(?:\s*:\s*\d+)?)*|\s*[-\u2013\u2014]\s*\d+)?\s*$/.test(query.trim());
+    }
 
     function maxVerse(book, ch) {
       const chMap = SCRIPTURE_CHAPTER_VERSES[book];
@@ -929,6 +1034,12 @@
         return;
       }
 
+      if (LAST_RESPONSE.loading) {
+        toolbar.style.display = "none";
+        container.innerHTML = `<div class="notice">Searching <em>Jesus the Christ</em> conceptually…</div>`;
+        return;
+      }
+
       if (LAST_RESPONSE.abstained) {
         toolbar.style.display = "none";
         container.innerHTML = `<div class="notice">${escapeHtml(LAST_RESPONSE.reason)}</div>`;
@@ -943,14 +1054,19 @@
       const filtered = mergeAdjacentBodyResults(filteredRaw);
 
       toolbar.style.display = "flex";
-      const keyLabel = LAST_RESPONSE.keys.length <= 4
-        ? LAST_RESPONSE.keys.join(", ")
-        : `${LAST_RESPONSE.keys[0]} – ${LAST_RESPONSE.keys[LAST_RESPONSE.keys.length - 1]} (${LAST_RESPONSE.keys.length} verses)`;
+      const isLive = LAST_RESPONSE.mode === "semantic";
+      const keyLabel = isLive
+        ? `live semantic search`
+        : (LAST_RESPONSE.keys.length <= 4
+            ? LAST_RESPONSE.keys.join(", ")
+            : `${LAST_RESPONSE.keys[0]} – ${LAST_RESPONSE.keys[LAST_RESPONSE.keys.length - 1]} (${LAST_RESPONSE.keys.length} verses)`);
       const exactCount = LAST_RESPONSE.results.filter(r => r.matchType === "exact").length;
       const concCount = LAST_RESPONSE.results.filter(r => r.matchType === "conceptual").length;
-      const breakdown = concCount > 0 ? ` (${exactCount} exact · ${concCount} conceptual)` : "";
+      const breakdown = (!isLive && concCount > 0) ? ` (${exactCount} exact · ${concCount} conceptual)` : "";
       const groupedNote = filtered.length < filteredRaw.length ? ` · grouped into ${filtered.length} passage${filtered.length === 1 ? "" : "s"}` : "";
-      statusText.textContent = `${filteredRaw.length} match${filteredRaw.length === 1 ? "" : "es"} for ${keyLabel}${breakdown}${groupedNote}`;
+      statusText.innerHTML = isLive
+        ? `<span class="badge badge-live">Live semantic</span> ${escapeHtml(`${filteredRaw.length} match${filteredRaw.length === 1 ? "" : "es"}${groupedNote}`)}`
+        : escapeHtml(`${filteredRaw.length} match${filteredRaw.length === 1 ? "" : "es"} for ${keyLabel}${breakdown}${groupedNote}`);
 
       if (!filtered.length) {
         container.innerHTML = `<div class="notice">No matches in this filter. Try switching to <strong>All</strong>.</div>`;
@@ -1015,9 +1131,71 @@
       }).join("");
     }
 
+    async function querySemanticApi(query, reqId) {
+      const apiUrl = getSemanticApiUrl();
+      if (!apiUrl) {
+        LAST_RESPONSE = {
+          abstained: true,
+          mode: "semantic",
+          reason: "No supported scripture reference detected, and no Phase 3 live semantic endpoint is configured yet. Click the API button above to set your Cloud Run URL.",
+          keys: [],
+          results: []
+        };
+        renderResults();
+        return;
+      }
+
+      LAST_RESPONSE = { loading: true, abstained: false, keys: [], results: [] };
+      renderResults();
+
+      const headers = { "Content-Type": "application/json" };
+      const token = getSemanticApiToken();
+      if (token) headers["X-Study-Token"] = token;
+
+      try {
+        const resp = await fetch(apiUrl, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ query, limit: 15 })
+        });
+        if (reqId !== ACTIVE_REQUEST_ID) return;
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          LAST_RESPONSE = {
+            abstained: true,
+            mode: "semantic",
+            reason: data.error || `Live semantic search returned HTTP ${resp.status}.`,
+            keys: [],
+            results: []
+          };
+          renderResults();
+          return;
+        }
+        LAST_RESPONSE = {
+          abstained: Boolean(data.abstained),
+          mode: "semantic",
+          reason: data.reason || "",
+          keys: [],
+          results: data.results || []
+        };
+        renderResults();
+      } catch (_) {
+        if (reqId !== ACTIVE_REQUEST_ID) return;
+        LAST_RESPONSE = {
+          abstained: true,
+          mode: "semantic",
+          reason: "Live semantic search requires an internet connection (or a reachable Phase 3 endpoint). Supported scripture references still work 100% offline.",
+          keys: [],
+          results: []
+        };
+        renderResults();
+      }
+    }
+
     function runQuery(q, pushUrl = true) {
       const trimmed = (q || "").trim();
       document.getElementById("queryInput").value = trimmed;
+      const reqId = ++ACTIVE_REQUEST_ID;
       if (!INDEX || !trimmed) {
         LAST_RESPONSE = null;
         renderResults();
@@ -1031,11 +1209,32 @@
         url.searchParams.set("q", trimmed);
         window.history.replaceState({}, "", url);
       }
-      LAST_RESPONSE = searchIndex(trimmed);
-      if (SYNC_PICKER && LAST_RESPONSE.keys.length) {
-        SYNC_PICKER(LAST_RESPONSE.keys[0]);
+
+      // Local-first routing: supported scripture references NEVER call the backend
+      const parsed = parseQuery(trimmed);
+      if (parsed.verses.length || parsed.chapters.length) {
+        LAST_RESPONSE = searchIndex(trimmed);
+        if (SYNC_PICKER && LAST_RESPONSE.keys.length) {
+          SYNC_PICKER(LAST_RESPONSE.keys[0]);
+        }
+        renderResults();
+        return;
       }
-      renderResults();
+
+      // Bare unsupported/out-of-bounds scripture ref (e.g. "Alma 32:21" or "Matthew 29:1")
+      if (isBareScriptureReference(trimmed)) {
+        LAST_RESPONSE = {
+          abstained: true,
+          reason: `"${trimmed}" is not in the static verse index (which covers Matthew, Mark, Luke, John, 3 Nephi 11–30, and Joseph Smith—Matthew). Paste the verse text itself to search Jesus the Christ conceptually.`,
+          keys: [],
+          results: []
+        };
+        renderResults();
+        return;
+      }
+
+      // Free-text query (modern Bible translations, plain-English questions, talks) -> Phase 3 endpoint
+      querySemanticApi(trimmed, reqId);
     }
 
     function initPickers() {
@@ -1228,6 +1427,47 @@
     window.addEventListener("appinstalled", () => {
       installBtn.style.display = "none";
     });
+
+    // Settings panel for Phase 3 Cloud Run endpoint
+    (function initSettings() {
+      const panel = document.getElementById("settingsPanel");
+      const urlIn = document.getElementById("apiUrlInput");
+      const tokIn = document.getElementById("apiTokenInput");
+      const statusEl = document.getElementById("settingsStatus");
+
+      function syncInputs() {
+        urlIn.value = getSemanticApiUrl();
+        tokIn.value = getSemanticApiToken();
+      }
+      syncInputs();
+
+      document.getElementById("settingsBtn").addEventListener("click", () => {
+        panel.classList.toggle("open");
+        if (panel.classList.contains("open")) {
+          syncInputs();
+          statusEl.textContent = "";
+        }
+      });
+
+      document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+        try {
+          localStorage.setItem("jtc_semantic_api_url", urlIn.value.trim());
+          localStorage.setItem("jtc_semantic_api_token", tokIn.value.trim());
+          statusEl.textContent = "Saved.";
+        } catch (_) {
+          statusEl.textContent = "Could not access localStorage.";
+        }
+      });
+
+      document.getElementById("resetSettingsBtn").addEventListener("click", () => {
+        try {
+          localStorage.removeItem("jtc_semantic_api_url");
+          localStorage.removeItem("jtc_semantic_api_token");
+        } catch (_) {}
+        syncInputs();
+        statusEl.textContent = "Reset to default.";
+      });
+    })();
 
     initPickers();
     loadIndex();

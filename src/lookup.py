@@ -445,12 +445,56 @@ def main() -> None:
         default="all",
         help="Filter by match type (default: all).",
     )
+    parser.add_argument(
+        "--semantic",
+        action="store_true",
+        help="Use live Gemini semantic search (Phase 3) when no supported scripture reference is detected.",
+    )
     parser.add_argument("--json", action="store_true", dest="as_json")
     args = parser.parse_args()
 
     idx = JTCIndex.load(args.index)
     query_str = " ".join(args.query)
     resp = idx.search(query_str, limit=args.limit, match_type=args.match_type)
+
+    if resp["abstained"] and args.semantic and not resp["parsed_keys"]:
+        from ref_parser import is_bare_scripture_reference
+        if not is_bare_scripture_reference(query_str):
+            import sys
+            api_dir = str(Path(__file__).resolve().parent.parent / "api")
+            if api_dir not in sys.path:
+                sys.path.insert(0, api_dir)
+            import main as api_main
+            sem = api_main.semantic_search(query_str, limit=max(args.limit * 3, 15))
+            if not sem["abstained"]:
+                sem_results = [
+                    LookupResult(
+                        pid=r["pid"],
+                        chapter=r["ch"],
+                        chapter_title=r["chTitle"],
+                        paragraph_id=r["p"],
+                        section=r["section"],
+                        heading=r["heading"],
+                        snippet=r["snippet"],
+                        url=r["url"],
+                        match_type="conceptual",
+                        citation="",
+                        origin="semantic",
+                        span=0,
+                        matched_keys=[],
+                        score=r["score"],
+                    )
+                    for r in sem["results"]
+                ]
+                resp = {
+                    "query": query_str,
+                    "parsed_keys": ["live semantic"],
+                    "abstained": False,
+                    "reason": "",
+                    "results": idx._merge_adjacent_body_results(sem_results)[:args.limit],
+                }
+            else:
+                resp["reason"] = sem["reason"]
 
     if args.as_json:
         out = dict(resp)

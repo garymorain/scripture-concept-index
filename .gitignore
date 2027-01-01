@@ -6,4 +6,5 @@ data/raw/
 data/index/*.npy
 data/index/*.bin
 data/index/*_embedding_meta.json
+api/data/
 .DS_Store
