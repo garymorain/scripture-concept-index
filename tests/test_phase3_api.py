@@ -81,18 +81,19 @@ def test_http_handler_cors_health_validation_and_token(monkeypatch, synthetic_st
     )
     api_main._RATE_BUCKETS.clear()
 
-    # 1. GET health check with allowed Origin
-    with app.test_request_context("/", method="GET", headers={"Origin": "https://garymorain.github.io"}):
-        body, status, headers = api_main.search(_get_req())
-        assert status == 200
-        assert headers["Access-Control-Allow-Origin"] == "https://garymorain.github.io"
-        assert body.get_json()["status"] == "ok"
+    # 1. GET health check with allowed Origins (custom domain + github.io)
+    for origin in ("https://jtc.garymorain.com", "https://garymorain.github.io"):
+        with app.test_request_context("/", method="GET", headers={"Origin": origin}):
+            body, status, headers = api_main.search(_get_req())
+            assert status == 200
+            assert headers["Access-Control-Allow-Origin"] == origin
+            assert body.get_json()["status"] == "ok"
 
     # 2. OPTIONS preflight
-    with app.test_request_context("/", method="OPTIONS", headers={"Origin": "https://garymorain.github.io"}):
+    with app.test_request_context("/", method="OPTIONS", headers={"Origin": "https://jtc.garymorain.com"}):
         _, status, headers = api_main.search(_get_req())
         assert status == 204
-        assert headers["Access-Control-Allow-Origin"] == "https://garymorain.github.io"
+        assert headers["Access-Control-Allow-Origin"] == "https://jtc.garymorain.com"
 
     # 3. POST short query -> 400
     with app.test_request_context("/", method="POST", json={"query": "hi"}):

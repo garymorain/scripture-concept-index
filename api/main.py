@@ -40,6 +40,7 @@ MAX_QUERY_CHARS = 1000
 DEFAULT_RATE_LIMIT_PER_MIN = 30
 
 DEFAULT_ALLOWED_ORIGINS = {
+    "https://jtc.garymorain.com",
     "https://garymorain.github.io",
     "http://127.0.0.1:8421",
     "http://localhost:8421",

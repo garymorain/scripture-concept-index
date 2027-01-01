@@ -39,7 +39,7 @@ Personal study tool mapping scripture verses (four KJV Gospels, **3 Nephi 11–3
 # Terminal 1: Local Cloud Run Function on http://127.0.0.1:8080
 .venv/bin/functions-framework --source api/main.py --target search --host 127.0.0.1 --port 8080
 
-# Terminal 2: Static PWA on http://127.0.0.1:8421/web/ (auto-connects to localhost:8080)
+# Terminal 2: Static PWA on http://127.0.0.1:8421/ (auto-connects to localhost:8080)
 .venv/bin/python -m http.server 8421 --bind 127.0.0.1
 
 # CLI lookup (add --semantic for live Phase 3 free-text fallback)
@@ -63,8 +63,8 @@ gcloud run deploy jtc-semantic-search \
   --min-instances 0 \
   --max-instances 3 \
   --allow-unauthenticated \
-  --set-env-vars ALLOWED_ORIGINS=https://garymorain.github.io \
+  --set-env-vars ALLOWED_ORIGINS=https://jtc.garymorain.com,https://garymorain.github.io \
   --set-secrets GEMINI_API_KEY=GEMINI_API_KEY:latest
 ```
 
-Then paste the deployed `https://jtc-semantic-search-....run.app` URL into `DEFAULT_SEMANTIC_API_URL` in `web/index.html` (or configure it via the **API** button in the web UI).
+Then paste the deployed `https://jtc-semantic-search-....run.app` URL into `DEFAULT_SEMANTIC_API_URL` in `index.html` (or configure it via the **Advanced** link in the web UI footer).
